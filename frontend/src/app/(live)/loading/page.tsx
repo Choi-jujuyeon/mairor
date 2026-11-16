@@ -6,6 +6,9 @@ import { useEffect, useRef, useState } from "react";
 import { FlowSteps } from "@/components/flow-steps";
 import { IconButton } from "@/components/ui/icon-button";
 import { PillButton } from "@/components/ui/pill-button";
+import { emptyDraft, type PouchCat, type ProductDraft } from "@/domain/pouch";
+import { faceReady, isGuideId, runHref, useSession } from "@/domain/session";
+import { ANALYSIS_PHASES } from "@/domain/video";
 import {
   faceRegistrationRequest,
   deleteFaceRegistration,
@@ -26,9 +29,7 @@ import {
   stageText,
   useAnalysisJob,
 } from "@/features/loading";
-import { emptyDraft, ProductSheet, type PouchCat, type ProductDraft } from "@/features/pouch";
-import { faceReady, isGuideId, runHref, useSession } from "@/features/session";
-import { ANALYSIS_PHASES } from "@/features/video";
+import { ProductSheet } from "@/features/pouch";
 import {
   ApiError,
   errorMessage,

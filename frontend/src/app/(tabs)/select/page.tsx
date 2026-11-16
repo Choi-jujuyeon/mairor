@@ -6,6 +6,8 @@ import { useEffect, useRef, useState } from "react";
 
 import { FlowSteps } from "@/components/flow-steps";
 import { Notice } from "@/components/ui/notice";
+import { runHref, useSession } from "@/domain/session";
+import { toVideoItem, videoThumb, type VideoItem } from "@/domain/video";
 import {
   GuideBadge,
   KW_BG,
@@ -17,8 +19,6 @@ import {
   VideoPicker,
   type StartTarget,
 } from "@/features/select";
-import { runHref, useSession } from "@/features/session";
-import { toVideoItem, videoThumb, type VideoItem } from "@/features/video";
 import { ApiError, errorMessage, type PopularVideoItem, type VideoSelection } from "@/lib/api";
 import { cn } from "@/lib/utils";
 

@@ -1,4 +1,4 @@
-import type { MatchKind } from "@/features/session";
+import type { MatchKind } from "@/domain/session";
 
 export const GROUPS: { k: MatchKind; label: string; dot: string }[] = [
   { k: "same", label: "보유", dot: "var(--color-sky)" },

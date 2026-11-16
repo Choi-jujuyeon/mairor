@@ -13,7 +13,7 @@ import {
   type ReactNode,
 } from "react";
 
-import { faceReady, isRunPath, runHref, runRouteAction, useSession } from "@/features/session";
+import { faceReady, isRunPath, runHref, runRouteAction, useSession } from "@/domain/session";
 import { GuideStatus } from "@/features/tutorial";
 import { facePhoto } from "@/vision/face";
 

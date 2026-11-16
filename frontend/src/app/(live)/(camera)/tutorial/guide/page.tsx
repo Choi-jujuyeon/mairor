@@ -5,9 +5,9 @@ import { useEffect, useRef, useState } from "react";
 
 import { Modal } from "@/components/ui/modal";
 import { PillButton } from "@/components/ui/pill-button";
+import { runHref, useSession } from "@/domain/session";
 import { setPhotoConsent, useGuide, useRunQuery as useQuery } from "@/features/guide";
 import { CameraErrorNote } from "@/features/live";
-import { runHref, useSession } from "@/features/session";
 import { HowItWorksSlide } from "@/features/tutorial";
 import { errorMessage } from "@/lib/api";
 import { cn } from "@/lib/utils";

@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { faceReady, isRunPath, useSession, type RunRouteAction } from "@/features/session";
+import { faceReady, isRunPath, useSession, type RunRouteAction } from "@/domain/session";
 import { GuideStatus } from "@/features/tutorial";
 import { facePhoto } from "@/vision/face";
 

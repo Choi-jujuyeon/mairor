@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 
+import { displayName, useSession } from "@/domain/session";
 import { useReports } from "@/features/report";
-import { displayName, useSession } from "@/features/session";
 import { cn } from "@/lib/utils";
 
 /** 마이페이지 상단: 프로필 + 내 파우치 · 리포트 탭. 로그아웃·미러필름 토글은 홈 프로필 버튼에 있다 */

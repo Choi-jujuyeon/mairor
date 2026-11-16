@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { useSession } from "@/features/session";
+import { useSession } from "@/domain/session";
 import {
   api,
   ApiError,

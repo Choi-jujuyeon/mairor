@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import type { GuideReportStep } from "@/features/session";
-import { deleteStepPhotos, saveStepPhoto } from "@/features/session";
+import type { GuideReportStep } from "@/domain/session";
+import { deleteStepPhotos, saveStepPhoto } from "@/domain/session";
 
 import { captureTiles, guideReportRows, type ReportRow } from "./report-rows";
 

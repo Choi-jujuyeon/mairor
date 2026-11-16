@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
 import { PillButton } from "@/components/ui/pill-button";
+import { useSession } from "@/domain/session";
 import { MyHeader } from "@/features/my";
 import {
   fromSummary,
@@ -12,7 +13,6 @@ import {
   REPORT_PAGE_SIZE,
   useReports,
 } from "@/features/report";
-import { useSession } from "@/features/session";
 import { errorMessage } from "@/lib/api";
 import { useQuery } from "@/lib/hooks/use-query";
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { draftType, patchDraft, pickSuggestion, saveBody, suggestQuery, toUpdate } from "./draft";
-import { emptyDraft } from "./product-sheet";
+import { emptyDraft } from "./draft";
 
 const CODES = ["LIP_TINT", "LIPSTICK"];
 /** 카탈로그 호수로 저장된 항목 */

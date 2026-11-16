@@ -6,7 +6,33 @@ import { useEffect, useRef, useState } from "react";
 
 import { Modal } from "@/components/ui/modal";
 import { PillButton } from "@/components/ui/pill-button";
-import { useSession } from "@/features/session";
+import {
+  CAT_CODE,
+  POUCH_CATS,
+  SHADE_COLORS,
+  type PouchCat,
+  type PouchItem,
+} from "@/domain/pouch/catalog";
+import {
+  draftType,
+  patchDraft,
+  pickSuggestion,
+  saveBody,
+  suggestQuery,
+  toUpdate,
+  type ProductDraft,
+} from "@/domain/pouch/draft";
+import {
+  createPouchItem,
+  deletePouchItem,
+  fromApi,
+  getProduct,
+  searchProduct,
+  updatePouchItem,
+  useCategories,
+  useProductSuggestions,
+} from "@/domain/pouch/pouch-api";
+import { useSession } from "@/domain/session";
 import {
   ApiError,
   errorMessage,
@@ -18,28 +44,10 @@ import {
 } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
-import { CAT_CODE, POUCH_CATS, SHADE_COLORS, type PouchCat, type PouchItem } from "./catalog";
-import { draftType, patchDraft, pickSuggestion, saveBody, suggestQuery, toUpdate } from "./draft";
 import { Illustration } from "./illustration";
-import {
-  createPouchItem,
-  deletePouchItem,
-  fromApi,
-  getProduct,
-  searchProduct,
-  updatePouchItem,
-  useCategories,
-  useProductSuggestions,
-} from "./pouch-api";
-
-export type ProductDraft = Omit<PouchItem, "id"> & { id?: string; custom?: boolean };
 
 function Label({ children }: { children: React.ReactNode }) {
   return <span className="text-[15px] font-bold text-mute">{children}</span>;
-}
-
-export function emptyDraft(partial: Partial<ProductDraft> = {}): ProductDraft {
-  return { cat: "베이스", brand: "", name: "", shade: "", color: null, ...partial };
 }
 
 const norm = (t?: string | null) => (t ?? "").toLowerCase().replace(/\s+/g, "");

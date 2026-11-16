@@ -8,8 +8,8 @@ import { Notice } from "@/components/ui/notice";
 import { PillButton } from "@/components/ui/pill-button";
 import { Spinner } from "@/components/ui/spinner";
 import { TextField } from "@/components/ui/text-field";
+import { useSession } from "@/domain/session";
 import { AgreementFields, ProfileFields, useProfileForm } from "@/features/auth";
-import { useSession } from "@/features/session";
 import {
   api,
   ApiError,

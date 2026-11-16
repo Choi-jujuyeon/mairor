@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 
 import { IconButton } from "@/components/ui/icon-button";
 import { PillButton } from "@/components/ui/pill-button";
-import { toChapter, toVideoItem, videoThumb, type VideoItem } from "@/features/video";
+import { toChapter, toVideoItem, videoThumb, type VideoItem } from "@/domain/video";
 import { ApiError, errorMessage, type VideoSelection } from "@/lib/api";
 import { cn } from "@/lib/utils";
 

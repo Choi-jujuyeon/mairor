@@ -1,4 +1,4 @@
-import type { PouchItem } from "@/features/pouch";
+import type { PouchItem } from "@/domain/pouch";
 
 import type { RunState } from "./session-provider";
 import type { RefProduct } from "./types";

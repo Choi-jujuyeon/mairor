@@ -1,7 +1,12 @@
 import type { PouchRegistrationRequest, PouchUpdateRequest, ProductSuggestion } from "@/lib/api";
 
-import { CAT_CODE } from "./catalog";
-import type { ProductDraft } from "./product-sheet";
+import { CAT_CODE, type PouchItem } from "./catalog";
+
+export type ProductDraft = Omit<PouchItem, "id"> & { id?: string; custom?: boolean };
+
+export function emptyDraft(partial: Partial<ProductDraft> = {}): ProductDraft {
+  return { cat: "베이스", brand: "", name: "", shade: "", color: null, ...partial };
+}
 
 /** 화면에 선택돼 보이는 종류. 새로 고를 때만 첫 종류를 기본으로 두고, 목록에 없는 저장값은 비워 다시 고르게 한다 */
 export function draftType(type: string | undefined, codes: readonly string[]) {

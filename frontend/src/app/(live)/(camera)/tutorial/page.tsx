@@ -4,6 +4,16 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { PillButton } from "@/components/ui/pill-button";
+import {
+  matchFor,
+  runHref,
+  saveStepPhoto,
+  type StepPhoto,
+  stepPhoto,
+  useSession,
+  type GuideAction,
+  type RefProduct,
+} from "@/domain/session";
 import { pickOf } from "@/features/check";
 import {
   GaugeDebug,
@@ -42,16 +52,6 @@ import {
   useRunQuery as useQuery,
 } from "@/features/guide";
 import { LiveNote, parseAlert, RoundBack, useLiveState } from "@/features/live";
-import {
-  matchFor,
-  runHref,
-  saveStepPhoto,
-  type StepPhoto,
-  stepPhoto,
-  useSession,
-  type GuideAction,
-  type RefProduct,
-} from "@/features/session";
 import {
   ActCard,
   DensityMeter,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { emptyDraft } from "./draft";
 import { awaitsCatalog, samePouch } from "./pouch-refresh";
-import { emptyDraft } from "./product-sheet";
 
 const item = (o: Parameters<typeof emptyDraft>[0] = {}) => ({ id: "p1", ...emptyDraft(o) });
 

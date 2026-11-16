@@ -12,10 +12,10 @@ import {
   type ReactNode,
 } from "react";
 
-import { clearFacePhoto } from "@/vision/face";
 import { clearRegisteredGaugeBaseline } from "@/features/gauge";
-import type { PouchItem } from "@/features/pouch";
-import type { VideoItem } from "@/features/video";
+import type { PouchItem } from "@/domain/pouch";
+import type { VideoItem } from "@/domain/video";
+import { clearFacePhoto } from "@/vision/face";
 import { api, ApiError, setCsrfToken, type LoginResponse, type User } from "@/lib/api";
 
 import {

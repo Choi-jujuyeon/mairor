@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import type { StepPhoto } from "@/features/session";
+import type { StepPhoto } from "@/domain/session";
 import { useTimeout } from "@/lib/hooks/use-timeout";
 import {
   FRAME_STALE_MS,

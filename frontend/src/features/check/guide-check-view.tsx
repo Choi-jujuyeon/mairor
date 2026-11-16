@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { PillButton } from "@/components/ui/pill-button";
+import { emptyDraft, type PouchItem, type ProductDraft, usePouchSync } from "@/domain/pouch";
+import { runHref, useSession, type Choice, type MatchKind } from "@/domain/session";
 import {
   ExecutionMismatchError,
   executionSelections,
@@ -16,14 +18,7 @@ import {
   type GuideStepModel,
 } from "@/features/guide";
 import { GlassPanel, LiveNote, LiveTag, RoundBack, useLiveState } from "@/features/live";
-import {
-  emptyDraft,
-  ProductSheet,
-  type PouchItem,
-  type ProductDraft,
-  usePouchSync,
-} from "@/features/pouch";
-import { runHref, useSession, type Choice, type MatchKind } from "@/features/session";
+import { ProductSheet } from "@/features/pouch";
 import { ApiError, errorMessage } from "@/lib/api";
 import { useTimeout } from "@/lib/hooks/use-timeout";
 import { cn } from "@/lib/utils";

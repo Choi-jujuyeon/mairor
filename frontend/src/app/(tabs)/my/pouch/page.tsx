@@ -6,19 +6,17 @@ import { useEffect, useState } from "react";
 
 import { Notice } from "@/components/ui/notice";
 import { PillButton } from "@/components/ui/pill-button";
-import { MyHeader } from "@/features/my";
 import {
   emptyDraft,
   fromApi,
   getPouchItem,
   POUCH_CATS,
-  PouchBoard,
-  PouchOpenFx,
-  ProductSheet,
   usePouchSync,
   type ProductDraft,
-} from "@/features/pouch";
-import { useSession } from "@/features/session";
+} from "@/domain/pouch";
+import { useSession } from "@/domain/session";
+import { MyHeader } from "@/features/my";
+import { PouchBoard, PouchOpenFx, ProductSheet } from "@/features/pouch";
 import { ApiError, errorMessage, isAbortError } from "@/lib/api";
 import { useQuery } from "@/lib/hooks/use-query";
 import { cn } from "@/lib/utils";

@@ -19,19 +19,21 @@ const pouchApi = vi.hoisted(() => ({
 }));
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 
-vi.mock("@/features/session", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/features/session")>()),
+vi.mock("@/domain/session", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/domain/session")>()),
   useSession: () => session,
 }));
-vi.mock("./pouch-api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("./pouch-api")>()),
+vi.mock("@/domain/pouch/pouch-api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/domain/pouch/pouch-api")>()),
   deletePouchItem: pouchApi.deletePouchItem,
   useCategories: pouchApi.useCategories,
   useProductSuggestions: pouchApi.useProductSuggestions,
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
-import { ProductSheet, type ProductDraft } from "./product-sheet";
+import type { ProductDraft } from "@/domain/pouch/draft";
+
+import { ProductSheet } from "./product-sheet";
 
 let root: Root;
 let element: HTMLDivElement;
