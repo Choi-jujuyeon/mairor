@@ -1,6 +1,11 @@
 spring:
   application:
     name: mairor-backend
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
   config:
     # 로컬 전용 값은 backend/.env 에 둔다 (git 제외). 없으면 무시한다.
     import: optional:file:.env[.properties]

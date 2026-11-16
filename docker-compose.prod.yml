@@ -58,6 +58,9 @@ x-backend: &backend
     timeout: 3s
     retries: 3
     start_period: 90s
+  depends_on:
+    redis:
+      condition: service_healthy
 
 x-api-limits: &api-limits
   resources:
@@ -66,6 +69,26 @@ x-api-limits: &api-limits
       memory: 1536M
 
 services:
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    logging: *logging
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+    networks:
+      - core
+
   nginx-a:
     <<: *nginx
     # 주소를 적는다. 빼면 daemon.json 의 기본 공개 주소(127.0.0.1)에 열려 ALB 가 닿지 못한다
@@ -180,3 +203,4 @@ networks:
 
 volumes:
   alloy-data:
+  redis-data:

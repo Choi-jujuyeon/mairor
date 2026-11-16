@@ -20,7 +20,7 @@ cp .env.example .env      # 처음 한 번. DB 접속값. git에 올라가지 �
 ./gradlew bootRun         # 직접 띄운 PostgreSQL 에 .env 값으로 붙는다
 ```
 
-`bootRun` 용 PostgreSQL 은 레포 루트에서 `cp .env.example .env` 후 `docker compose up -d postgres` 로 띄울 수 있다. 값은 `backend/.env` 의 DB 값과 맞춘다.
+`bootRun` 용 PostgreSQL 은 레포 루트에서 `cp .env.example .env` 후 `docker compose up -d postgres redis` 로 띄울 수 있다. 값은 `backend/.env` 의 DB 값과 맞춘다.
 
 | 주소 | 내용 |
 |---|---|
@@ -52,6 +52,8 @@ Gradle test JVM 힙은 1 GiB, Spring 테스트 컨텍스트 캐시는 최대 8�
 | `DB_URL` | `jdbc:postgresql://localhost:5432/mairor` | JDBC URL |
 | `DB_USERNAME` | `mairor` | DB 사용자 |
 | `DB_PASSWORD` | (없음) | DB 비밀번호 |
+| `REDIS_HOST` / `REDIS_PORT` | `localhost` / `6379` | Redis server for temporary signup and password-reset state. Production Compose uses the internal `redis:6379` service. |
+| `REDIS_PASSWORD` | (empty) | Optional password for an externally managed Redis. The bundled Compose Redis is private to the Docker network and has no password configured. |
 | `ALLOWED_ORIGINS` | dev: `http://localhost:3000,https://localhost:3000,http://localhost:8080` / prod: 없음(필수) | 회원가입·로그인 같은 세션 없는 요청을 보낼 수 있는 프론트 Origin. 쉼표로 구분. 직접 적으면 dev 기본값을 대체한다(Swagger 에서 호출하려면 `http://localhost:8080` 포함). prod 에서 비어 있으면 기동 실패 |
 | `AGREEMENT_TERMS_VERSION` | `2026-10-26` | 서비스 이용약관의 현재 버전. 가입 요청의 `agreements[].version` 이 같아야 한다 |
 | `AGREEMENT_PRIVACY_VERSION` | `2026-10-26` | 개인정보 수집·이용의 현재 버전 |
@@ -64,7 +66,7 @@ Gradle test JVM 힙은 1 GiB, Spring 테스트 컨텍스트 캐시는 최대 8�
 | `MAIL_HOST` / `MAIL_PORT` | `smtp.gmail.com` / `587` | SMTP 서버 (STARTTLS) |
 | `SIGNUP_REQUIRE_EMAIL_VERIFICATION` | `false` | `true`면 가입 요청에 `emailVerificationToken` 이 필요하다(없거나 다른 이메일의 토큰이면 `USERS_EMAIL_NOT_VERIFIED`). 이메일 소유 확인은 명세 확정 전 확장이라 기본은 꺼져 있다. prod 에서 켜면 `MAIL_ENABLED=true`(+SMTP 계정)와 `EMAIL_VERIFICATION_SECRET` 이 없을 때 기동 실패한다 |
 | `EMAIL_VERIFICATION_SECRET` | (없음) | 인증번호 해시용 비밀키(가입 인증과 비밀번호 재설정이 같이 쓴다). 비우면 서버를 켤 때마다 임의로 만들어져 재시작 시 진행 중인 인증이 무효가 된다. 서버를 여러 대 두기 전에 반드시 설정한다 |
-| `VERIFICATION_STORE` | `memory` | 인증 임시 상태 저장소. 가입 인증용과 비밀번호 재설정용이 따로 만들어진다. 지금은 `memory` 만 있다 ([인메모리 저장소의 한계](#인메모리-저장소의-한계)) |
+| `VERIFICATION_STORE` | dev: `memory`, prod: `redis` | 가입 이메일 인증과 비밀번호 재설정 임시 상태 저장소. 운영은 Redis 를 사용하고 두 기능은 별도 키 공간으로 분리한다 |
 | `RATE_LIMIT_EMAIL_AVAILABILITY_LIMIT` / `_WINDOW` | `30` / `1m` | 이메일 중복 확인의 IP 당 요청 제한 |
 | `RATE_LIMIT_EMAIL_VERIFICATION_LIMIT` / `_WINDOW` | `10` / `10m` | 인증번호 발송의 IP 당 요청 제한 |
 | `RATE_LIMIT_PASSWORD_RESET_LIMIT` / `_WINDOW` | `10` / `10m` | 비밀번호 재설정 인증번호 발송의 IP 당 요청 제한(가입 인증과 따로 센다) |
@@ -144,16 +146,22 @@ Gradle test JVM 힙은 1 GiB, Spring 테스트 컨텍스트 캐시는 최대 8�
 
 ### 인메모리 저장소의 한계
 
-인증번호·재발송 기록·인증 토큰(`VERIFICATION_STORE=memory`, 가입 인증과 비밀번호 재설정 각각), 요청 제한(`RateLimiter`), 로그인 시도 제한(`LoginAttemptLimiter`), 비밀번호 재설정의 이메일 단위 잠금(`PasswordResetLocks`), Google 로그인의 인가 요청·가입 대기(`GoogleAuthorizationStore`, `GoogleSignupStore`)는 서버 메모리에 있다.
+요청 제한(`RateLimiter`), 로그인 시도 제한(`LoginAttemptLimiter`), 비밀번호 재설정의 이메일 단위 잠금(`PasswordResetLocks`), Google 로그인 인가 요청·가입 대기(`GoogleAuthorizationStore`, `GoogleSignupStore`)는 현재 서버 메모리에 있다. 가입 이메일 인증과 비밀번호 재설정 인증 데이터는 `VERIFICATION_STORE=redis`일 때 Redis에 저장하고, 두 기능은 별도 키 공간을 사용한다.
 
-- **서버 1대에서만 정확하다.** 여러 대면 인증번호를 발송한 서버와 확인하는 서버가 달라 인증이 실패하고, 요청 제한도 서버마다 따로 센다.
-- **재시작하면 사라진다.** 진행 중인 인증은 다시 받아야 하고 제한 횟수도 초기화된다(`EMAIL_VERIFICATION_SECRET` 이 없으면 인증번호 해시도 달라진다). 로그인 시도 제한의 잠금도 풀린다.
+- Redis 를 선택하면 가입 이메일 인증과 비밀번호 재설정 상태는 여러 BE 인스턴스에서 공유된다. `VERIFICATION_STORE=memory` 와 다른 프로세스 메모리 저장소는 서버 인스턴스마다 분리된다.
+- 메모리 저장소에 남은 진행 상태는 프로세스 재시작 시 사라진다. Redis 인증 데이터는 만료 전까지 유지되며, `EMAIL_VERIFICATION_SECRET` 이 없으면 재시작 때 해시 키가 바뀌어 기존 코드가 무효가 된다.
 - 로그인 시도 제한은 이메일 단위라서 **서로 다른 이메일로 오는 대량 시도는 막지 못한다.** 그 CPU·DB 소모는 `LOGIN_MAX_CONCURRENT_HASHES` 로 서버 전체 동시 처리 수(사용자 조회 + BCrypt)를 제한해 막고, IP 단위 제한은 프록시의 로그인 경로 요청 제한(배포 조건)에 맡긴다.
 - 저장소가 가득 차서(`LOGIN_MAX_ENTRIES`) 상태를 지우면 해당 이메일의 실패 횟수가 초기화된 것과 같다. 제거·거절 횟수는 로그에 최대 1분에 한 번 요약해서 남긴다.
-- 인증 임시 상태 저장소는 맵마다 10만 개 상한이 있다. 넘으면 **어떤 항목을 지울지는 Caffeine 이 정하며 가장 오래된 것이라는 보장은 없다.** 정상 사용자의 진행 중 인증(인증번호·쿨다운 기록·토큰)이 사라질 수 있고, 그 사용자는 인증번호를 다시 받아야 한다. 비밀번호 재설정은 가입하지 않은 이메일에도 항목을 만들어서(가입 여부를 숨기기 위해) 이 상한을 채우는 요청을 IP 제한과 이메일당 시간당 한도로만 막는다.
+- 맵 10만 개 상한은 `VERIFICATION_STORE=memory` 구현에만 적용된다. Redis 저장소는 Redis 인스턴스의 메모리 정책과 만료 설정을 따른다.
 - 비밀번호 재설정의 이메일 단위 잠금은 프로세스 안에서만 유효하다. 서버를 여러 대 두면 분산 잠금으로 바꿔야 한다.
 - 클라이언트 IP 는 운영에서 ALB · nginx 가 붙인 `X-Forwarded-For` 의 오른쪽 실제 IP 다(`application-prod.yml` 의 `server.forward-headers-strategy: native`, S15P31A306-203). 내부 대역(10.x · 172.16~31.x)만 건너뛰므로 사용자가 보낸 가짜 앞부분은 쓰이지 않는다. 이 설정이 없으면 모든 요청이 nginx IP 하나로 보인다.
-- 저장소·제한기는 인터페이스(`EmailVerificationStore`, `RateLimiter`, `LoginAttemptLimiter`)와 계약 테스트가 있어서, Redis 구현을 더하고 `VERIFICATION_STORE` 로 고르게 하면 바꿀 수 있다(후속).
+- `EmailVerificationStore` 는 Redis 구현을 추가했으며 `VERIFICATION_STORE` 로 선택한다. 다른 제한기와 Google 임시 상태는 다음 단계에서 분산 저장소 전환 범위를 따로 다룬다.
+
+## 인증 데이터 저장 위치
+
+- **PostgreSQL**: 회원 ID·이메일·비밀번호 해시·프로필·계정 상태·가입 일시, 약관 동의 내역 등 장기 보존할 기준 데이터.
+- **Redis**: 가입 이메일 인증과 비밀번호 재설정의 인증 코드 해시·시도 횟수·발송 제한·단기 토큰. 데이터는 자동 만료되며, 가입 인증과 재설정은 별도 키 공간으로 분리한다.
+- **로그인 세션**: 아직 PostgreSQL(Spring Session JDBC)에 저장한다. Redis 세션 전환과 계정별 동시 로그인 제한은 후속 단계에서 진행한다.
 
 ## 로그인·로그아웃
 

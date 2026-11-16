@@ -45,6 +45,8 @@ catalog:
 
 # 운영 저장소는 S3 비공개 버킷(-203). 자격 증명은 EC2 역할이라 키를 두지 않는다
 app:
+  verification-store:
+    type: ${VERIFICATION_STORE:redis}
   storage:
     type: s3
     s3:
