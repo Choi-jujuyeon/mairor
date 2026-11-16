@@ -1,4 +1,4 @@
-import type { MeshAnchor, RegionName } from "@/features/face";
+import type { MeshAnchor, RegionName } from "@/vision/face";
 
 export type MakeupKind = "foundation" | "eyeshadow" | "eyeliner" | "blush" | "lip";
 

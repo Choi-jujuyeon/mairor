@@ -12,7 +12,7 @@ import {
   type ReactNode,
 } from "react";
 
-import { clearFacePhoto } from "@/features/face";
+import { clearFacePhoto } from "@/vision/face";
 import { clearRegisteredGaugeBaseline } from "@/features/gauge";
 import type { PouchItem } from "@/features/pouch";
 import type { VideoItem } from "@/features/video";

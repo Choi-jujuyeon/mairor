@@ -1,8 +1,8 @@
 // 외부 분석 결과가 없을 때 쓰는 9개 부위 기본 가이드. 랜드마크 번호로 정의하고 MeshAnchor로 바꿔
 // 외부 가이드 파일과 같은 형식(GuideSet)으로 돌려준다.
 // 픽스처 생성 스크립트도 Node에서 바로 읽으므로 다른 모듈을 값으로 import하지 않는다.
-import type { GuideShape, MeshAnchor, RegionName } from "@/features/face";
-import type { FaceMesh } from "@/features/overlay";
+import type { GuideShape, MeshAnchor, RegionName } from "@/vision/face";
+import type { FaceMesh } from "@/vision/overlay";
 
 import type { GuideSet, GuideStep } from "./types";
 

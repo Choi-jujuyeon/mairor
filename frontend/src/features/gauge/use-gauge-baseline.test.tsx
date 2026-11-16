@@ -3,7 +3,7 @@ import { act, useEffect } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { FaceFrame, RegionName } from "@/features/face";
+import type { FaceFrame, RegionName } from "@/vision/face";
 
 import { FRAME_GAP_MS } from "./baseline";
 import type { CellLab } from "./cells";
@@ -31,7 +31,7 @@ const video = () => ({
 });
 mocks.videoRef.current = video();
 
-vi.mock("@/features/face", () => ({
+vi.mock("@/vision/face", () => ({
   FRAME_STALE_MS: 300,
   isRegionInView: () => mocks.regionVisible,
   lockControls: mocks.lock,
@@ -42,7 +42,7 @@ vi.mock("@/features/face", () => ({
     mocks.listener = listener;
   },
 }));
-vi.mock("@/features/overlay", () => ({
+vi.mock("@/vision/overlay", () => ({
   loadFaceMesh: () => Promise.resolve({ triangles: [], uv: [] }),
 }));
 vi.mock("./white", () => ({

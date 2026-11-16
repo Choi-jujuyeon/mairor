@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it, vi } from "vitest";
 
-import type { FaceFrame, Point } from "@/features/face";
+import type { FaceFrame, Point } from "@/vision/face";
 
 import {
   TABLET_WIDTH,

@@ -12,8 +12,8 @@ import {
   useFaceFrame,
   type FaceFrame,
   type RegionName,
-} from "@/features/face";
-import { loadFaceMesh } from "@/features/overlay";
+} from "@/vision/face";
+import { loadFaceMesh } from "@/vision/overlay";
 
 import {
   BaselineCollector,

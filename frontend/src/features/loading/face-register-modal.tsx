@@ -19,7 +19,7 @@ import {
   useCamera,
   useFaceCheck,
   type CheckName,
-} from "@/features/face";
+} from "@/vision/face";
 import {
   loadCellSampler,
   RegisteredBaselineCollector,

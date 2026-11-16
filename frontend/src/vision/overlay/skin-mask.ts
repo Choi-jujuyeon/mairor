@@ -1,6 +1,6 @@
 import type { ImageSegmenter, MPMask } from "@mediapipe/tasks-vision";
 
-import { filterMediapipeInfo, MEDIAPIPE_WASM_PATH } from "@/features/face";
+import { filterMediapipeInfo, MEDIAPIPE_WASM_PATH } from "@/vision/face";
 
 export const SKIN_SEGMENTER_MODEL_PATH = "/models/selfie_multiclass_256x256.tflite";
 

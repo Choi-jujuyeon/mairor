@@ -5,7 +5,6 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 
 import { PillButton } from "@/components/ui/pill-button";
 import { pickOf } from "@/features/check";
-import { type RegionName } from "@/features/face";
 import {
   GaugeDebug,
   productRule,
@@ -71,6 +70,7 @@ import { ApiError, errorMessage } from "@/lib/api";
 import { useTimeout } from "@/lib/hooks/use-timeout";
 import { isMirror, subscribeMirror } from "@/lib/mirror";
 import { cn } from "@/lib/utils";
+import { type RegionName } from "@/vision/face";
 
 /** 튜토리얼 한 단계에 필요한 실제 가이드 조회 응답 */
 interface TutorialStep {

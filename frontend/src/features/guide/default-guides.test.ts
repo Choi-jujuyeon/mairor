@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it, vi } from "vitest";
 
-import { REGIONS, type GuideShape, type MeshAnchor } from "@/features/face";
+import { REGIONS, type GuideShape, type MeshAnchor } from "@/vision/face";
 
 import { resolveSubStep } from "./area";
 import { anchorTools, buildDefaultGuideSet } from "./default-guides";

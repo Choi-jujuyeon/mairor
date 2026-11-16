@@ -22,7 +22,7 @@ const mocks = vi.hoisted(() => ({
   gaugePush: true,
   loadSampler: vi.fn(),
 }));
-vi.mock("@/features/face", () => ({
+vi.mock("@/vision/face", () => ({
   CHECKS: ["light", "distance", "front", "clear"],
   DISTANCE_HINT_TEXT: {},
   allPassed: (check: Record<string, boolean>) => Object.values(check).every(Boolean),

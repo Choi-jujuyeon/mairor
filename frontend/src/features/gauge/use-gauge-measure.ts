@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { FRAME_STALE_MS, useCamera, useFaceFrame, type FaceFrame } from "@/features/face";
 import type { AreaGuideSet, GaugeReference } from "@/features/guide";
-import { loadFaceMesh, type FaceMesh } from "@/features/overlay";
+import { FRAME_STALE_MS, useCamera, useFaceFrame, type FaceFrame } from "@/vision/face";
+import { loadFaceMesh, type FaceMesh } from "@/vision/overlay";
 
 import { areaCells, madeCells } from "./area";
 import type { Baseline } from "./baseline";

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
-import type { FaceMesh } from "@/features/overlay";
+import type { FaceMesh } from "@/vision/overlay";
 
 import { cellSampler, readCells, type Pixels } from "./cells";
 import { deltaE2000, rgbToLab } from "./color";

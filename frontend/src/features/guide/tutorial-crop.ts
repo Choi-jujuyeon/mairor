@@ -1,4 +1,4 @@
-import type { FaceFrame, NormalizedRect, Point, ViewTransform } from "@/features/face";
+import type { FaceFrame, NormalizedRect, Point, ViewTransform } from "@/vision/face";
 
 import type { GuideStep } from "./types";
 

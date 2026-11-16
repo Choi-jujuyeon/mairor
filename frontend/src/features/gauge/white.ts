@@ -1,5 +1,5 @@
-import { REGIONS, type Point } from "@/features/face";
-import type { FaceMesh } from "@/features/overlay";
+import { REGIONS, type Point } from "@/vision/face";
+import type { FaceMesh } from "@/vision/overlay";
 
 import { polygonPoints } from "./area";
 import type { Pixels } from "./cells";

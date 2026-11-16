@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { GuideRenderer, loadDefaultGuideSet, loadGuideSet, type GuideSet } from "@/features/guide";
 import {
   CameraProvider,
   useCamera,
@@ -10,9 +11,8 @@ import {
   containTransform,
   toScreen,
   type FaceFrame,
-} from "@/features/face";
-import { GuideRenderer, loadDefaultGuideSet, loadGuideSet, type GuideSet } from "@/features/guide";
-import { loadFaceMesh, type FaceMesh } from "@/features/overlay";
+} from "@/vision/face";
+import { loadFaceMesh, type FaceMesh } from "@/vision/overlay";
 
 import { fitDetectedBrows, type BrowDetection, type FaceCrop } from "./brow-geometry";
 import type { BrowRequest, BrowResponse } from "./brow-messages";

@@ -3,7 +3,7 @@ import { act, useEffect } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { FaceFrame } from "@/features/face";
+import type { FaceFrame } from "@/vision/face";
 
 import type { Baseline } from "./baseline";
 import { GRID } from "./spec";
@@ -17,14 +17,14 @@ const mocks = vi.hoisted(() => ({
   videoRef: { current: { videoWidth: 4, videoHeight: 4 } as unknown },
 }));
 
-vi.mock("@/features/face", () => ({
+vi.mock("@/vision/face", () => ({
   FRAME_STALE_MS: 300,
   useCamera: () => ({ videoRef: mocks.videoRef }),
   useFaceFrame: (listener: (frame: FaceFrame | null) => void) => {
     mocks.listener = listener;
   },
 }));
-vi.mock("@/features/overlay", () => ({
+vi.mock("@/vision/overlay", () => ({
   loadFaceMesh: () => Promise.resolve({ triangles: [], uv: [] }),
 }));
 vi.mock("./use-gauge-baseline", () => ({

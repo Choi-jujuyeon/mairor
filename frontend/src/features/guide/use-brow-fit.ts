@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
-import { faceBrows, type FaceFrame, saveFaceBrows, subscribeFacePhoto } from "@/features/face";
-import { loadFaceMesh, type FaceMesh } from "@/features/overlay";
+import { faceBrows, type FaceFrame, saveFaceBrows, subscribeFacePhoto } from "@/vision/face";
+import { loadFaceMesh, type FaceMesh } from "@/vision/overlay";
 
 import { findBrows, fitBrowStep, type Pixels } from "./brow-fit";
 import type { GuideStep } from "./types";

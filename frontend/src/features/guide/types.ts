@@ -1,4 +1,4 @@
-import type { GuideShape, RegionName } from "@/features/face";
+import type { GuideShape, RegionName } from "@/vision/face";
 
 /**
  * 가이드 도형. exclude는 영역(polygon)에서 빼고 그릴 부위로, 아이섀도의 눈처럼 바르면 안 되는 곳이다.

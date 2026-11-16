@@ -5,13 +5,13 @@ import { useEffect, useRef, useState } from "react";
 
 import { Modal } from "@/components/ui/modal";
 import { PillButton } from "@/components/ui/pill-button";
-import { useHiddenVideo } from "@/features/face";
 import { setPhotoConsent, useGuide, useRunQuery as useQuery } from "@/features/guide";
 import { CameraErrorNote } from "@/features/live";
 import { runHref, useSession } from "@/features/session";
 import { HowItWorksSlide } from "@/features/tutorial";
 import { errorMessage } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { useHiddenVideo } from "@/vision/face";
 
 /**
  * 09 튜토리얼 안내 · 사진 저장 동의. 리포트에 단계 사진이 꼭 남도록 동의해야 시작할 수 있다.

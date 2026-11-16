@@ -1,6 +1,6 @@
 # 얼굴 추적·카메라·오버레이
 
-카메라·얼굴 추적(`features/face`), 화장 레이어(`features/overlay`), 튜토리얼 가이드(`features/guide`)를 쓸 때 알아야 할 것과 문제가 생겼을 때 볼 곳을 적는다. 실행 방법, 확인 화면 목록, 합성·가이드 표현 규칙은 [README](../README.md)에 있다.
+카메라·얼굴 추적(`vision/face`), 화장 레이어(`vision/overlay`), 튜토리얼 가이드(`features/guide`)를 쓸 때 알아야 할 것과 문제가 생겼을 때 볼 곳을 적는다. 실행 방법, 확인 화면 목록, 합성·가이드 표현 규칙은 [README](../README.md)에 있다.
 
 기준 기기는 갤럭시탭 S6(SM-T860), 크롬, 세로 배치(카메라 위쪽).
 

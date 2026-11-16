@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 
-import { useCamera, useFaceRender, type NormalizedRect } from "@/features/face";
 import { isMirror, subscribeMirror } from "@/lib/mirror";
+import { useCamera, useFaceRender, type NormalizedRect } from "@/vision/face";
 
 import { GuideOverlay } from "./guide-overlay";
 import {

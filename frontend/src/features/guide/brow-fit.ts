@@ -1,5 +1,5 @@
-import type { FaceBrows, FaceFrame, MeshAnchor } from "@/features/face";
-import type { FaceMesh } from "@/features/overlay";
+import type { FaceBrows, FaceFrame, MeshAnchor } from "@/vision/face";
+import type { FaceMesh } from "@/vision/overlay";
 
 import { anchorTools, browHairsAlong } from "./default-guides";
 import type { GuideItem, GuideStep } from "./types";

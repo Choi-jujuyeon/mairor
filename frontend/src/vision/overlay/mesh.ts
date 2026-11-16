@@ -1,4 +1,4 @@
-import type { MeshAnchor, Point } from "@/features/face";
+import type { MeshAnchor, Point } from "@/vision/face";
 
 export const MESH_PATH = "/models";
 

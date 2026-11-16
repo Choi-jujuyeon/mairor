@@ -1,4 +1,4 @@
-import type { FaceFrame } from "@/features/face";
+import type { FaceFrame } from "@/vision/face";
 
 import type { CellLab } from "./cells";
 import { eyesOpen } from "./frame";
