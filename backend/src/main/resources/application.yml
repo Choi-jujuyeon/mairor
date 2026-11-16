@@ -180,6 +180,7 @@ app:
     max-concurrent-hashes: ${LOGIN_MAX_CONCURRENT_HASHES:4}
   oauth:
     google:
+      state-store: ${GOOGLE_STATE_STORE:memory}
       # GCP OAuth 클라이언트. 세 값을 모두 넣거나 모두 비운다. 비우면 Google 로그인만 503 이고, prod 에서 비어 있으면 기동하지 않는다
       client-id: ${GOOGLE_CLIENT_ID:}
       client-secret: ${GOOGLE_CLIENT_SECRET:}

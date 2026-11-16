@@ -10,3 +10,6 @@ app:
     attempt-store: memory
   password-reset:
     lock-store: memory
+  oauth:
+    google:
+      state-store: memory

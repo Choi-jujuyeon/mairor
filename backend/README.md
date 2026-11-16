@@ -69,6 +69,7 @@ Gradle test JVM 힙은 1 GiB, Spring 테스트 컨텍스트 캐시는 최대 8�
 | `VERIFICATION_STORE` | dev: `memory`, prod: `redis` | 가입 이메일 인증과 비밀번호 재설정 임시 상태 저장소. 운영은 Redis 를 사용하고 두 기능은 별도 키 공간으로 분리한다 |
 | `LOGIN_ATTEMPT_STORE` | dev: `memory`, prod: `redis` | 로그인 실패 횟수·잠금 상태 저장소. Redis 구현은 이메일별 원자 연산으로 여러 API 인스턴스에서 제한을 공유한다 |
 | `PASSWORD_RESET_LOCK_STORE` | dev: `memory`, prod: `redis` | 같은 계정의 비밀번호 재설정 요청을 직렬화하는 잠금 저장소. Redis 잠금은 이메일별로 공유되고 5분 뒤 자동 만료된다 |
+| `GOOGLE_STATE_STORE` | dev: `memory`, prod: `redis` | Google 인가 요청(state·nonce·PKCE)과 가입 대기 정보를 저장한다. Redis 값은 10분 뒤 자동 만료되고 callback·가입 완료 때 1회 소비된다 |
 | `RATE_LIMIT_EMAIL_AVAILABILITY_LIMIT` / `_WINDOW` | `30` / `1m` | 이메일 중복 확인의 IP 당 요청 제한 |
 | `RATE_LIMIT_EMAIL_VERIFICATION_LIMIT` / `_WINDOW` | `10` / `10m` | 인증번호 발송의 IP 당 요청 제한 |
 | `RATE_LIMIT_PASSWORD_RESET_LIMIT` / `_WINDOW` | `10` / `10m` | 비밀번호 재설정 인증번호 발송의 IP 당 요청 제한(가입 인증과 따로 센다) |
@@ -148,21 +149,21 @@ Gradle test JVM 힙은 1 GiB, Spring 테스트 컨텍스트 캐시는 최대 8�
 
 ### 인메모리 저장소의 한계
 
-요청 제한(`RateLimiter`)과 Google 로그인 인가 요청·가입 대기(`GoogleAuthorizationStore`, `GoogleSignupStore`)는 현재 서버 메모리에 있다. 로그인 실패 제한과 비밀번호 재설정 잠금은 각각 `LOGIN_ATTEMPT_STORE=redis`, `PASSWORD_RESET_LOCK_STORE=redis`일 때 Redis에 저장한다. 가입 이메일 인증과 비밀번호 재설정 인증 데이터는 `VERIFICATION_STORE=redis`일 때 Redis에 저장하고, 기능별로 별도 키 공간을 사용한다.
+요청 제한(`RateLimiter`)은 현재 서버 메모리에 있다. 로그인 실패 제한, 비밀번호 재설정 잠금, Google 인가 요청·가입 대기는 각각 `LOGIN_ATTEMPT_STORE=redis`, `PASSWORD_RESET_LOCK_STORE=redis`, `GOOGLE_STATE_STORE=redis`일 때 Redis에 저장한다. 가입 이메일 인증과 비밀번호 재설정 인증 데이터는 `VERIFICATION_STORE=redis`일 때 Redis에 저장하고, 기능별로 별도 키 공간을 사용한다.
 
-- Redis 를 선택하면 가입 이메일 인증·비밀번호 재설정 상태, 로그인 실패 제한, 비밀번호 재설정 잠금은 여러 BE 인스턴스에서 공유된다. `VERIFICATION_STORE=memory`, `LOGIN_ATTEMPT_STORE=memory`, `PASSWORD_RESET_LOCK_STORE=memory` 와 다른 프로세스 메모리 저장소는 서버 인스턴스마다 분리된다.
+- Redis 를 선택하면 가입 이메일 인증·비밀번호 재설정 상태, 로그인 실패 제한, 재설정 잠금, Google OAuth 임시 상태를 여러 BE 인스턴스에서 공유한다. 각 `*_STORE=memory` 설정은 해당 상태를 프로세스 안에만 둔다.
 - 메모리 저장소에 남은 진행 상태는 프로세스 재시작 시 사라진다. Redis 인증 데이터는 만료 전까지 유지되며, `EMAIL_VERIFICATION_SECRET` 이 없으면 재시작 때 해시 키가 바뀌어 기존 코드가 무효가 된다.
 - 로그인 시도 제한은 이메일 단위라서 **서로 다른 이메일로 오는 대량 시도는 막지 못한다.** 그 CPU·DB 소모는 `LOGIN_MAX_CONCURRENT_HASHES` 로 서버 전체 동시 처리 수(사용자 조회 + BCrypt)를 제한해 막고, IP 단위 제한은 프록시의 로그인 경로 요청 제한(배포 조건)에 맡긴다.
 - 저장소가 가득 차서(`LOGIN_MAX_ENTRIES`) 진행 중이 아닌 상태를 지우면 해당 이메일의 실패 횟수가 초기화된 것과 같다. Redis 에서 진행 중·잠금 상태만 남아 새 이메일을 받을 수 없으면 `SATURATED` 지표를 기록하고 429 `USERS_LOGIN_RATE_LIMITED` 로 거절한다.
-- 맵 10만 개 상한은 `VERIFICATION_STORE=memory` 구현에만 적용된다. Redis 저장소는 Redis 인스턴스의 메모리 정책과 만료 설정을 따른다.
+- 메모리 저장소는 이메일 인증·재설정 코드와 Google OAuth 임시 상태에 항목 상한을 둔다. Redis 저장소는 Redis 인스턴스의 메모리 정책과 만료 설정을 따른다.
 - `PASSWORD_RESET_LOCK_STORE=memory` 는 프로세스 안에서만 유효하다. 운영 Redis 잠금은 각 이메일에서 공유되고 5분 뒤 만료된다.
 - 클라이언트 IP 는 운영에서 ALB · nginx 가 붙인 `X-Forwarded-For` 의 오른쪽 실제 IP 다(`application-prod.yml` 의 `server.forward-headers-strategy: native`, S15P31A306-203). 내부 대역(10.x · 172.16~31.x)만 건너뛰므로 사용자가 보낸 가짜 앞부분은 쓰이지 않는다. 이 설정이 없으면 모든 요청이 nginx IP 하나로 보인다.
-- `EmailVerificationStore` 는 Redis 구현을 추가했으며 `VERIFICATION_STORE` 로 선택한다. 다른 제한기와 Google 임시 상태는 다음 단계에서 분산 저장소 전환 범위를 따로 다룬다.
+- 이메일 인증·비밀번호 재설정과 Google OAuth 임시 상태는 각각의 저장소 설정으로 메모리 또는 Redis 를 선택한다.
 
 ## 인증 데이터 저장 위치
 
 - **PostgreSQL**: 회원 ID·이메일·비밀번호 해시·프로필·계정 상태·가입 일시, 약관 동의 내역 등 장기 보존할 기준 데이터.
-- **Redis**: 가입 이메일 인증·비밀번호 재설정의 인증 코드 해시·시도 횟수·발송 제한·단기 토큰, 운영 로그인 실패 횟수·잠금, 비밀번호 재설정 분산 잠금. 임시 값은 만료되며 기능별 키 공간으로 분리한다.
+- **Redis**: 가입 이메일 인증·비밀번호 재설정의 코드 해시·시도 횟수·발송 제한·단기 토큰, 로그인 실패 횟수·잠금, 재설정 분산 잠금, Google OAuth state·nonce·PKCE 와 가입 대기 이메일·이름·Google subject. 임시 값은 만료되며 기능별 키 공간으로 분리한다.
 - **로그인 세션**: Spring Session Redis 에 저장한다. PostgreSQL 에는 회원·프로필·비밀번호 해시·약관 동의 등 기준 데이터를 저장한다.
 
 ## 로그인·로그아웃
@@ -265,13 +266,13 @@ class AbandonUnfinishedExecutions implements SessionEndHook {
 | 프록시의 요청 본문 크기 제한 | **적용**. nginx `/api` 에 `client_max_body_size 6m`(`frontend/nginx/api.conf`), 넘으면 413 |
 | DB 쿼리 실행 시간 제한(`statement_timeout` 등) | **미설정**. 느린 쿼리는 연결을 오래 쥔다. DB 서버 또는 접속 URL 로 정한다 |
 | 요청 전체 처리 시간 제한(서버·프록시) | **기본값**. ALB 유휴 60초, nginx 프록시 읽기 60초(둘 다 기본값). 앱 안의 처리 시간 상한은 없다 |
-| 사용자별 활성 세션 수 상한 | **정책 미정**. 지금은 상한이 없어 반복 로그인으로 세션이 쌓일 수 있다. 초과 시 가장 오래된 세션 제거 또는 새 로그인 거절 중 정해야 한다(후속) |
+| 사용자별 활성 세션 수 상한 | **적용됨**. 계정당 활성 세션은 1개이며, 새 로그인이 이전 세션을 종료한다 |
 | 지표 노출·알림 | **미정** (203). 특히 `mairor.password_reset{result=session_revoke_failed}` |
 | 운영 DB 의 `users.password_version` 컬럼 | **적용됨**(2026-11-01, 첫 배포 때 `users.sql` 전체). 이후 스키마 변경은 [DB 스키마](#db-스키마) 순서 |
 | 재설정·인증 IP 제한의 클라이언트 IP | **적용**. `X-Forwarded-For` 의 실제 IP 로 센다(위 "제약" 참고) |
 | Google 로그인 운영값 | **미적용**(208). 운영 환경변수 `GOOGLE_CLIENT_ID`·`GOOGLE_CLIENT_SECRET`·`GOOGLE_REDIRECT_URI`(prod 는 비어 있으면 기동 실패라 **머지 전에** 넣는다), GCP 에 운영 리디렉션 URI 등록, OAuth 동의 화면 "프로덕션 게시"(테스트 상태면 등록한 테스트 사용자만 로그인된다), 운영 DB 에 `user_identities` 테이블 |
-| Google 로그인과 슬롯 고정 | **확인 필요**(208). 인가 요청·가입 대기가 슬롯 메모리에 있어서 시작 → callback → 가입 완료가 같은 슬롯으로 가야 한다. ALB 고정 쿠키(`AWSALB`, SameSite 속성 없음 → 브라우저 기본 Lax)는 Google 에서 돌아오는 최상위 GET 에도 붙을 것으로 보지만 운영에서 한 번 확인한다. 어긋나면 `USERS_OAUTH_STATE_INVALID` · `USERS_GOOGLE_SIGNUP_EXPIRED` 로 끝나고 사용자는 Google 로 다시 시작한다 |
-| 배포 방식(새 프로세스와 옛 프로세스의 동시 기동) | api 2개(슬롯 a · b)를 한 대씩 바꾸는 롤링. 로그인 세션·운영 로그인 실패 제한·비밀번호 재설정 잠금은 Redis 를 공유하므로 ALB 고정 세션은 인증 상태 공유에 필요하지 않다. Redis 키 공간과 `EMAIL_VERIFICATION_SECRET` 을 유지한다. Google 임시 상태는 다음 단계에서 Redis 로 옮긴다. |
+| Google 로그인과 슬롯 고정 | Google 인가 요청·가입 대기는 Redis 를 공유하므로 시작 → callback → 가입 완료가 서로 다른 슬롯에 도착해도 처리된다. ALB 고정 세션은 필요하지 않다. |
+| 배포 방식(새 프로세스와 옛 프로세스의 동시 기동) | api 2개(슬롯 a · b)를 한 대씩 바꾸는 롤링. 로그인 세션·로그인 실패 제한·비밀번호 재설정 잠금·Google 임시 상태는 Redis 를 공유하므로 ALB 고정 세션은 인증 상태 공유에 필요하지 않다. Redis 키 공간과 `EMAIL_VERIFICATION_SECRET` 을 유지한다. |
 
 ## 비밀번호 재설정
 
