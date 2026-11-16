@@ -10,12 +10,12 @@ import { Modal } from "@/components/ui/modal";
 import { FieldError } from "@/components/ui/notice";
 import { PillButton } from "@/components/ui/pill-button";
 import { usePouchSync } from "@/domain/pouch";
+import { fromSummary, useReports } from "@/domain/report";
 import { displayName, isGuideId, runHref, useSession } from "@/domain/session";
 import { videoThumb } from "@/domain/video";
 import { useLogout } from "@/features/auth";
 import { toPendingGuide, useLatestAnalysis } from "@/features/loading";
 import { PouchBoard } from "@/features/pouch";
-import { fromSummary, useReports } from "@/features/report";
 import { useQuery } from "@/lib/hooks/use-query";
 import { isMirror, subscribeMirror } from "@/lib/mirror";
 

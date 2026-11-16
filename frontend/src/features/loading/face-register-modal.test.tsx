@@ -45,6 +45,8 @@ vi.mock("@/vision/face", () => ({
 vi.mock("@/features/gauge", () => ({
   loadCellSampler: mocks.loadSampler,
   videoReader: () => () => ({ width: 1, height: 1, data: new Uint8ClampedArray(4) }),
+}));
+vi.mock("@/domain/gauge", () => ({
   saveRegisteredGaugeBaseline: mocks.saveGauge,
   RegisteredBaselineCollector: class {
     count = 0;

@@ -3,7 +3,7 @@ import type { FaceFrame } from "@/vision/face";
 import { buildBaseline, type Baseline } from "./baseline";
 import { readCells, type Pixels } from "./cells";
 import { eyesOpen } from "./frame";
-import type { Samplers } from "./use-gauge-baseline";
+import type { Samplers } from "./samplers";
 import { readEyePixels, whiteOfFrames } from "./white";
 
 const FRONT_MAX = 0.1;

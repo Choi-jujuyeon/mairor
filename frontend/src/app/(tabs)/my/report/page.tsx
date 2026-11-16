@@ -6,18 +6,17 @@ import { useEffect, useState, type ReactElement } from "react";
 import { IconButton } from "@/components/ui/icon-button";
 import { Modal } from "@/components/ui/modal";
 import { groupSteps } from "@/domain/guide";
-import { useSession } from "@/domain/session";
 import {
   captureTiles,
   deleteReport,
   fromRecord,
   guideReportRows,
-  PhotoSlot,
   SHOW_STEP_PHOTOS,
-  StepPhotoImg,
   useReport,
   type ReportRowPhoto,
-} from "@/features/report";
+} from "@/domain/report";
+import { useSession } from "@/domain/session";
+import { PhotoSlot, StepPhotoImg } from "@/features/report";
 import { ApiError, errorMessage } from "@/lib/api";
 import { useQuery } from "@/lib/hooks/use-query";
 
