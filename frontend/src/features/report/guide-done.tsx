@@ -4,10 +4,10 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { completeExecution, useGuide, useRunQuery } from "@/domain/guide-run";
+import { guideReportSummary } from "@/domain/report/guide-report";
 import { keepStepPhotos, stepPhoto, useSession } from "@/domain/session";
 
 import { DoneView, type Save } from "./done-view";
-import { guideReportSummary } from "./guide-report";
 import { StepPhotoImg } from "./step-photo-img";
 
 /** 실제 가이드 완료. 서버 실행을 완료하고 받은 recordId로 기기 리포트를 남긴다. 실패하면 같은 실행으로 다시 보낸다 */

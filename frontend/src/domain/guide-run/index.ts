@@ -13,3 +13,4 @@ export {
   uploadStepPhoto,
 } from "./execution-api";
 export { useGuide, useRunQuery, type GuideLoad } from "./use-guide";
+export { templateOf } from "./template";

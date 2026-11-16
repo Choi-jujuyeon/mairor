@@ -5,6 +5,18 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { PillButton } from "@/components/ui/pill-button";
+import { COMPAT_TYPES, isCompatible } from "@/domain/check/compat";
+import {
+  checkRows,
+  choiceOf,
+  pickCounts,
+  swapList,
+  userChoice,
+  withChoice,
+  type NoneKind,
+} from "@/domain/check/guide-check";
+import { useGuideMatch, type StepMatch } from "@/domain/check/match-api";
+import { GROUPS, TAG_BG } from "@/domain/check/match-groups";
 import { type GuideStepModel } from "@/domain/guide";
 import {
   ExecutionMismatchError,
@@ -24,18 +36,6 @@ import { useTimeout } from "@/lib/hooks/use-timeout";
 import { cn } from "@/lib/utils";
 import { facePhoto, useHiddenVideo } from "@/vision/face";
 
-import { COMPAT_TYPES, isCompatible } from "./compat";
-import {
-  checkRows,
-  choiceOf,
-  pickCounts,
-  swapList,
-  userChoice,
-  withChoice,
-  type NoneKind,
-} from "./guide-check";
-import { useGuideMatch, type StepMatch } from "./match-api";
-import { GROUPS, TAG_BG } from "./match-groups";
 import { PouchModal } from "./pouch-modal";
 import { StartModal } from "./start-modal";
 import { SwapPanel } from "./swap-panel";
