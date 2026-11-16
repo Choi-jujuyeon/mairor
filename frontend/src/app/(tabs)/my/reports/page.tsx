@@ -5,7 +5,7 @@ import Link from "next/link";
 
 import { PillButton } from "@/components/ui/pill-button";
 import { fromSummary, pickedCount, REPORT_PAGE_SIZE, useReports } from "@/domain/report";
-import { useSession } from "@/domain/session";
+import { useAuth, useSessionActions } from "@/domain/session";
 import { MyHeader } from "@/features/my";
 import { PhotoSlot } from "@/features/report";
 import { errorMessage } from "@/lib/api";
@@ -17,11 +17,12 @@ const ROT = [-1.6, 1.4, 1.2, -1.2];
 
 /** 마이페이지 · 로그인 계정의 서버 리포트 목록 */
 export default function MyReportsPage() {
-  const { state, sessionChecked } = useSession();
+  const { loggedIn, email } = useAuth();
+  const { sessionChecked } = useSessionActions();
   const query = useQuery();
-  const account = sessionChecked && state.loggedIn ? state.email : null;
+  const account = sessionChecked && loggedIn ? email : null;
   const server = useReports(account);
-  const waiting = state.loggedIn && (!sessionChecked || server.load.status === "loading");
+  const waiting = loggedIn && (!sessionChecked || server.load.status === "loading");
   const loadError = server.load.status === "error" ? server.load.error : null;
   const more = server.load.status === "ready" && server.load.data.hasNext;
   const reports =

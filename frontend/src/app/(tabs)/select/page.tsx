@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { FlowSteps } from "@/components/flow-steps";
 import { Notice } from "@/components/ui/notice";
-import { runHref, useSession } from "@/domain/session";
+import { runHref, useRun } from "@/domain/session";
 import { toVideoItem, videoThumb, type VideoItem } from "@/domain/video";
 import {
   GuideBadge,
@@ -32,7 +32,7 @@ const isCode = (e: unknown, code: string) => e instanceof ApiError && e.code ===
  */
 export default function SelectPage() {
   const router = useRouter();
-  const { startRun } = useSession();
+  const { startRun } = useRun();
   /** 검색 화면에 넣을 첫 검색어. null이면 닫힘 */
   const [picker, setPicker] = useState<string | null>(null);
   const popular = usePopularVideos();

@@ -14,7 +14,15 @@ import {
   useRunQuery as useQuery,
 } from "@/domain/guide-run";
 import { emptyDraft, type PouchCat, type ProductDraft } from "@/domain/pouch";
-import { faceReady, isGuideId, runHref, useSession } from "@/domain/session";
+import {
+  faceReady,
+  isGuideId,
+  runHref,
+  useMyPouch,
+  usePendingGuide,
+  useRun,
+  useSessionActions,
+} from "@/domain/session";
 import { ANALYSIS_PHASES } from "@/domain/video";
 import {
   AnalysisProgress,
@@ -106,10 +114,12 @@ export default function LoadingPage() {
 
 function LoadingScreen({ jobId }: { jobId: string | null }) {
   const router = useRouter();
-  const { state, update, updateRun, isCurrentRun, expireSession } = useSession();
+  const { pouch } = useMyPouch();
+  const { run, updateRun, isCurrentRun } = useRun();
+  const { expireSession } = useSessionActions();
+  const { setPendingGuide } = usePendingGuide();
   const camera = useCamera();
   const { load } = useGuide();
-  const run = state.run;
   const activeJobId = jobId ?? run.jobId;
   const invalidEntry = !activeJobId && run.mode !== "guide";
   useEffect(() => {
@@ -284,7 +294,7 @@ function LoadingScreen({ jobId }: { jobId: string | null }) {
     ctaLabel = "홈으로";
     ctaGo = () => {
       if (picked) {
-        update({ pendingGuide: { title: picked.title, ytid: picked.ytid, status: "pending" } });
+        setPendingGuide({ title: picked.title, ytid: picked.ytid, status: "pending" });
       }
       router.push("/home");
     };
@@ -593,7 +603,7 @@ function LoadingScreen({ jobId }: { jobId: string | null }) {
         open={pouchModal}
         pct={pct}
         barText={barText}
-        pouch={state.pouch}
+        pouch={pouch}
         changed={newIds.length > 0}
         onClose={closePouch}
         onEdit={(p) => setForm({ ...p })}

@@ -27,8 +27,16 @@ import {
   startExecution,
   useGuide,
 } from "@/domain/guide-run";
-import { emptyDraft, type PouchItem, type ProductDraft, usePouchSync } from "@/domain/pouch";
-import { runHref, useSession, type Choice, type MatchKind } from "@/domain/session";
+import { emptyDraft, type PouchItem, type ProductDraft } from "@/domain/pouch";
+import { usePouchSync } from "@/domain/session";
+import {
+  runHref,
+  type Choice,
+  type MatchKind,
+  useAuth,
+  useMyPouch,
+  useRun,
+} from "@/domain/session";
 import { GlassPanel, LiveNote, LiveTag, RoundBack, useLiveState } from "@/features/live";
 import { ProductSheet } from "@/features/pouch";
 import { ApiError, errorMessage } from "@/lib/api";
@@ -59,7 +67,9 @@ const productText = (step: GuideStepModel) =>
 /** 실제 가이드의 제품 체크. 서버 매칭으로 보유·대체·없음을 나누고, 사용자가 바꾼 것은 선택으로 남긴다 */
 export function GuideCheck() {
   const router = useRouter();
-  const { state, updateRun, isCurrentRun } = useSession();
+  const { loggedIn } = useAuth();
+  const { pouch: stored } = useMyPouch();
+  const { run, updateRun, isCurrentRun } = useRun();
   /** 이 화면이 떠 있는지. 늦게 온 실행 생성 응답으로 다른 화면을 옮기지 않는다 */
   const alive = useRef(true);
   useEffect(() => {
@@ -69,10 +79,9 @@ export function GuideCheck() {
     };
   }, []);
   const { load } = useGuide();
-  const run = state.run;
   const pouchSync = usePouchSync();
-  const pouchReady = !state.loggedIn || pouchSync.status === "ready";
-  const pouch = pouchReady ? state.pouch : [];
+  const pouchReady = !loggedIn || pouchSync.status === "ready";
+  const pouch = pouchReady ? stored : [];
 
   const [group, setGroup] = useState<MatchKind | null>(null);
   const [swapFor, setSwapFor] = useState<string | null>(null);
@@ -93,7 +102,7 @@ export function GuideCheck() {
   );
 
   if (load.status !== "ready") return null;
-  if (state.loggedIn && pouchSync.status === "error")
+  if (loggedIn && pouchSync.status === "error")
     return (
       <main className="flex flex-1 items-center justify-center px-8 text-center text-white">
         <div className="flex flex-col items-center gap-4">
@@ -104,7 +113,7 @@ export function GuideCheck() {
         </div>
       </main>
     );
-  if (state.loggedIn && !pouchReady)
+  if (loggedIn && !pouchReady)
     return (
       <main className="flex flex-1 items-center justify-center px-8 text-center text-white">
         내 파우치를 불러오고 있어요.

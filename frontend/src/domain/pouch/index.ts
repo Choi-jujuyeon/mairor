@@ -9,4 +9,4 @@ export {
   type PouchItem,
 } from "./catalog";
 export { emptyDraft, type ProductDraft } from "./draft";
-export { fromApi, getPouchItem, usePouchSync, type PouchSync } from "./pouch-api";
+export { fromApi, getPouchItem } from "./pouch-api";

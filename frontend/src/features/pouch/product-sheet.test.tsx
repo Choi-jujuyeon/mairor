@@ -4,7 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const session = vi.hoisted(() => ({
-  update: vi.fn(),
+  setPouch: vi.fn(),
   expireSession: vi.fn(),
   state: {
     loggedIn: true,
@@ -21,7 +21,9 @@ const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 
 vi.mock("@/domain/session", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/domain/session")>()),
-  useSession: () => session,
+  useAuth: () => session.state,
+  useMyPouch: () => ({ pouch: session.state.pouch, setPouch: session.setPouch }),
+  useSessionActions: () => ({ expireSession: session.expireSession }),
 }));
 vi.mock("@/domain/pouch/pouch-api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/domain/pouch/pouch-api")>()),

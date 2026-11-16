@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { completeExecution, useGuide, useRunQuery } from "@/domain/guide-run";
 import { guideReportSummary } from "@/domain/report/guide-report";
-import { keepStepPhotos, stepPhoto, useSession } from "@/domain/session";
+import { keepStepPhotos, stepPhoto, useMyPouch, useReports, useRun } from "@/domain/session";
 
 import { DoneView, type Save } from "./done-view";
 import { StepPhotoImg } from "./step-photo-img";
@@ -15,15 +15,18 @@ export function GuideDone() {
   const router = useRouter();
   const query = useRunQuery();
   const { load } = useGuide();
-  const { state, update } = useSession();
-  const run = state.run;
+  const { run } = useRun();
+  const { pouch } = useMyPouch();
+  const { setReports } = useReports();
   const guide = load.status === "ready" ? load.guide : null;
   const [save, setSave] = useState<Save>("saving");
   const [recordId, setRecordId] = useState<string | null>(null);
   // 응답이 올 때의 실행 상태로 저장 여부를 정한다
   const latest = useRef(run);
+  const latestPouch = useRef(pouch);
   useEffect(() => {
     latest.current = run;
+    latestPouch.current = pouch;
   });
 
   /** 응답을 받았을 때도 같은 실행 · 같은 가이드 판이면 기기 리포트를 남긴다 */
@@ -31,15 +34,11 @@ export function GuideDone() {
     const r = latest.current;
     if (!guide || r.id !== run.id || r.mode !== "guide" || r.guideVersion !== guide.guideVersion)
       return false;
-    update((prev) => {
-      const r = prev.run;
-      if (r.id !== run.id || r.mode !== "guide" || r.guideVersion !== guide.guideVersion) return {};
-      const report = guideReportSummary(reportId, new Date(), guide, r, prev.pouch);
-      const rest = prev.reports
-        .filter((x) => x.id !== reportId)
-        .map((x) => ({ ...x, isNew: false }));
-      return { reports: [report, ...rest] };
-    });
+    const report = guideReportSummary(reportId, new Date(), guide, r, latestPouch.current);
+    setReports((prev) => [
+      report,
+      ...prev.filter((x) => x.id !== reportId).map((x) => ({ ...x, isNew: false })),
+    ]);
     // 기록을 남긴 실행의 사진은 실행이 끝나도 리포트에서 보여 준다
     keepStepPhotos(run.id);
     return true;

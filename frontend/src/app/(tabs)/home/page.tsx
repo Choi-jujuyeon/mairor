@@ -9,9 +9,18 @@ import { MirrorToggle } from "@/components/mirror-toggle";
 import { Modal } from "@/components/ui/modal";
 import { FieldError } from "@/components/ui/notice";
 import { PillButton } from "@/components/ui/pill-button";
-import { usePouchSync } from "@/domain/pouch";
 import { fromSummary, useReports } from "@/domain/report";
-import { displayName, isGuideId, runHref, useSession } from "@/domain/session";
+import { usePouchSync } from "@/domain/session";
+import {
+  displayName,
+  isGuideId,
+  runHref,
+  useAuth,
+  useMyPouch,
+  usePendingGuide,
+  useRun,
+  useSessionActions,
+} from "@/domain/session";
 import { videoThumb } from "@/domain/video";
 import { useLogout } from "@/features/auth";
 import { toPendingGuide, useLatestAnalysis } from "@/features/loading";
@@ -43,7 +52,11 @@ export default function HomePage() {
   const router = useRouter();
   const pouchBoardRef = useRef<HTMLDivElement>(null);
   const [pouchBoardHeight, setPouchBoardHeight] = useState(0);
-  const { state, sessionChecked, startRun } = useSession();
+  const { loggedIn, email, nickname } = useAuth();
+  const { pouch: stored } = useMyPouch();
+  const { pendingGuide } = usePendingGuide();
+  const { startRun } = useRun();
+  const { sessionChecked } = useSessionActions();
   // 로그인했으면 파우치 보드를 서버 목록으로 맞춘다
   const sync = usePouchSync();
   const [menu, setMenu] = useState(false);
@@ -54,18 +67,18 @@ export default function HomePage() {
   // ?empty=1: 리포트·파우치 빈 상태 확인용 (데이터는 지우지 않는다)
   const empty = query?.get("empty") === "1";
   // 서버 기록은 로그인한 계정에서만 표시한다
-  const myReports = useReports(sessionChecked && state.loggedIn ? state.email : null);
+  const myReports = useReports(sessionChecked && loggedIn ? email : null);
   const reports = empty
     ? []
-    : state.loggedIn
+    : loggedIn
       ? myReports.load.status === "ready"
         ? myReports.load.data.items.map(fromSummary)
         : []
       : [];
   // 서버 기록을 받는 중 · 받지 못했으면 빈 상태 대신 그대로 알린다
   const reportsWaiting =
-    !empty && state.loggedIn && (!sessionChecked || myReports.load.status === "loading");
-  const reportsError = !empty && state.loggedIn && myReports.load.status === "error";
+    !empty && loggedIn && (!sessionChecked || myReports.load.status === "loading");
+  const reportsError = !empty && loggedIn && myReports.load.status === "error";
   const reportNote = reportsError ? (
     <span className="flex items-center gap-3 text-[17px] leading-[1.5] text-mute">
       리포트를 불러오지 못했어요
@@ -77,9 +90,9 @@ export default function HomePage() {
     <span className="text-[17px] leading-[1.5] text-mute">리포트를 불러오고 있어요</span>
   );
   // 로그인했으면 서버 목록을 받기 전·받지 못했을 때 저장된(지난) 파우치를 보여 주지 않는다 (내 파우치와 같다)
-  const waiting = sync.status === "loading" || (state.loggedIn && !sessionChecked);
+  const waiting = sync.status === "loading" || (loggedIn && !sessionChecked);
   const hidden = waiting || sync.status === "error";
-  const pouch = empty || hidden || !state.loggedIn ? [] : state.pouch;
+  const pouch = empty || hidden || !loggedIn ? [] : stored;
   const d = new Date();
   const today = `${DAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}`;
   const last = reports[0];
@@ -88,8 +101,8 @@ export default function HomePage() {
   );
   // 로그인했으면 검수 카드는 내 분석 목록(API-VIDEO-007)의 가장 최근 것이다. 받기 전에는 띄우지 않고,
   // 비로그인이거나 목록을 받지 못하면 기기에 저장한 카드(샘플 흐름 · 개발 도구)를 쓴다
-  const mine = useLatestAnalysis(sessionChecked && state.loggedIn ? state.email : null);
-  const cardWaiting = state.loggedIn && (!sessionChecked || mine.load.status === "loading");
+  const mine = useLatestAnalysis(sessionChecked && loggedIn ? email : null);
+  const cardWaiting = loggedIn && (!sessionChecked || mine.load.status === "loading");
   const latest = mine.load.status === "ready" ? mine.load.data.items[0] : undefined;
   const pg =
     empty || cardWaiting
@@ -98,8 +111,8 @@ export default function HomePage() {
         ? latest
           ? toPendingGuide(latest)
           : null
-        : state.loggedIn
-          ? state.pendingGuide
+        : loggedIn
+          ? pendingGuide
           : null;
   const approved = pg?.status === "approved";
   // 승인됐어도 guideId가 올바르지 않으면 시작하지 않고 다시 확인을 안내한다
@@ -147,15 +160,13 @@ export default function HomePage() {
             aria-label="내 메뉴"
             aria-expanded={menu}
           >
-            {(displayName(state).trim()[0] ?? "m").toUpperCase()}
+            {(displayName({ nickname, email }).trim()[0] ?? "m").toUpperCase()}
           </button>
           {menu && (
             <>
               <div className="fixed inset-0 z-30" onClick={() => setMenu(false)} aria-hidden />
               <div className="absolute top-14 right-0 z-40 flex w-[340px] animate-fade flex-col gap-1 rounded-3xl border border-line-2 bg-white p-3 shadow-modal">
-                {state.email && (
-                  <p className="truncate px-3 pt-2 pb-3 text-[16px] text-mute">{state.email}</p>
-                )}
+                {email && <p className="truncate px-3 pt-2 pb-3 text-[16px] text-mute">{email}</p>}
                 <MirrorToggle fitFirst className="justify-between border-0 px-3" />
                 {mirror && (
                   <Link
@@ -196,7 +207,7 @@ export default function HomePage() {
           <h2 id="account-title" className="font-display text-[30px] leading-[1.25] text-ink">
             로그아웃할까요?
           </h2>
-          <p className="text-[17px] text-mute">{state.email}</p>
+          <p className="text-[17px] text-mute">{email}</p>
         </div>
         {logoutError && <FieldError>{logoutError}</FieldError>}
         <div className="flex gap-2.5">
