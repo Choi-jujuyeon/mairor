@@ -38,14 +38,18 @@ vi.mock("@/domain/guide-run", async (original) => ({
   registerFace: mocks.register,
   deleteFaceRegistration: mocks.remove,
 }));
-vi.mock("@/features/loading", async (original) => ({
-  ...(await original<typeof import("@/features/loading")>()),
+vi.mock("./analysis-job", async (original) => ({
+  ...(await original<typeof import("./analysis-job")>()),
   useAnalysisJob: () => mocks.live,
   retryAnalysisJob: mocks.retry,
+}));
+vi.mock("./analysis-progress", () => ({
   AnalysisProgress: ({ pct }: { pct: number }) => <output data-testid="progress">{pct}</output>,
-  FoundProducts: () => null,
-  ScanPreview: () => null,
-  ReadyStatus: () => null,
+}));
+vi.mock("./found-products", () => ({ FoundProducts: () => null }));
+vi.mock("./scan-preview", () => ({ ScanPreview: () => null }));
+vi.mock("./ready-status", () => ({ ReadyStatus: () => null }));
+vi.mock("./face-register-modal", () => ({
   FaceRegisterModal: function MockFaceRegisterModal({
     onDone,
     onLater,
@@ -75,6 +79,8 @@ vi.mock("@/features/loading", async (original) => ({
       </div>
     );
   },
+}));
+vi.mock("./pouch-check-modal", () => ({
   PouchCheckModal: ({ open, onClose }: { open: boolean; onClose: () => void }) =>
     open ? (
       <div data-testid="pouch">
