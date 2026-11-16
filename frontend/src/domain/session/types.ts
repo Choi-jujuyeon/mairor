@@ -1,6 +1,7 @@
 // 단계·제품·리포트를 화면끼리 주고받는 모양. API가 붙으면 lib/api/types와 맞춘다
+import type { MatchCategory } from "@/domain/guide";
 import type { PouchCat } from "@/domain/pouch";
-import type { Makeup, MatchCategory } from "@/features/guide";
+import type { Makeup } from "@/vision/guide";
 
 import type { ReportStep } from "./matching";
 

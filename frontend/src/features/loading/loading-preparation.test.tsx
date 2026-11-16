@@ -29,8 +29,8 @@ vi.mock("@/vision/face", async (original) => ({
   useCamera: () => ({ stop: mocks.stop }),
   useHiddenVideo: () => {},
 }));
-vi.mock("@/features/guide", async (original) => ({
-  ...(await original<typeof import("@/features/guide")>()),
+vi.mock("@/domain/guide-run", async (original) => ({
+  ...(await original<typeof import("@/domain/guide-run")>()),
   useRunQuery: () => mocks.query,
   useGuide: () => ({
     load: { status: "ready", guide: { videoId: "v", guideId: GUIDE, steps: [] } },

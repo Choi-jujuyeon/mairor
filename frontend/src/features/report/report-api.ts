@@ -1,7 +1,7 @@
 "use client";
 
+import { categoryOfPart, MAKEUP_LABEL } from "@/domain/guide";
 import type { GuideReportStep, ReportSummary } from "@/domain/session";
-import { categoryOfPart, MAKEUP_LABEL } from "@/features/guide";
 import { api, type Page, type ReportRecordDto, type ReportSummaryDto } from "@/lib/api";
 import { useLoad } from "@/lib/hooks/use-load";
 

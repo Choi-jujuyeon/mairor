@@ -1,6 +1,6 @@
+import type { GuideStepModel } from "@/domain/guide";
 import type { PouchItem } from "@/domain/pouch";
 import type { Choice, MatchKind } from "@/domain/session";
-import type { GuideStepModel } from "@/features/guide";
 
 import { similarity } from "./color";
 import { isCompatible } from "./compat";

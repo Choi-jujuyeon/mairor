@@ -2,6 +2,14 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { observeCanvasSize } from "@/lib/canvas-size";
+import {
+  containTransform,
+  REGIONS,
+  toScreen,
+  type FaceFrame,
+  type RegionName,
+} from "@/vision/face";
 import {
   fitBrowStep,
   findBrows,
@@ -13,15 +21,7 @@ import {
   type AreaStatus,
   type GuideArea,
   type GuideSet,
-} from "@/features/guide";
-import { observeCanvasSize } from "@/lib/canvas-size";
-import {
-  containTransform,
-  REGIONS,
-  toScreen,
-  type FaceFrame,
-  type RegionName,
-} from "@/vision/face";
+} from "@/vision/guide";
 import {
   loadFaceMesh,
   loadLayerSet,

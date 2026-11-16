@@ -3,8 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+import { completeExecution, useGuide, useRunQuery } from "@/domain/guide-run";
 import { keepStepPhotos, stepPhoto, useSession } from "@/domain/session";
-import { completeExecution, useGuide, useRunQuery } from "@/features/guide";
 
 import { DoneView, type Save } from "./done-view";
 import { guideReportSummary } from "./guide-report";

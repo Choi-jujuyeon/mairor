@@ -1,5 +1,5 @@
+import { groupSteps, type MatchCategory } from "@/domain/guide";
 import { stepPhoto, type GuideReport, type StepPhoto } from "@/domain/session";
-import { groupSteps, type MatchCategory } from "@/features/guide";
 
 /** 리포트 상세 단계 한 줄. photo가 shot이면 찍은 사진이 shot에 있다 */
 export type ReportRow = ReportRowBase & ReportRowPhoto;

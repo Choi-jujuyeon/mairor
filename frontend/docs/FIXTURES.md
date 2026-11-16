@@ -4,7 +4,7 @@
 
 - 얼굴 데이터: `FaceFrame` (`src/vision/face/types.ts`, `meshVersion: "v1"`)
 - 레이어: `LayerSet` (`src/vision/overlay/types.ts`)
-- 가이드: `GuideSet` (`src/features/guide/types.ts`)
+- 가이드: `GuideSet` (`src/vision/guide/types.ts`)
 - 출처: `shared/face-mesh/`의 캐노니컬 얼굴 메시 UV를 정면 얼굴 랜드마크로 쓴 합성 데이터. 실제 사람 얼굴이 아니다
 - 확인 화면: `/debug/overlay`에서 얼굴과 레이어를 골라 합성 결과를 본다 (`?face=turned-left&layers=lip-only`처럼 주소로도 고를 수 있다)
 

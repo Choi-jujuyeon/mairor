@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { GaugeReference } from "@/features/guide";
+import type { GaugeReference } from "@/vision/guide";
 
 import { linearOfSrgb, userSideOfLab, type Vec3 } from "./measure";
 import { measureForProduct, productRule, type SelectedProduct } from "./substitute";

@@ -1,5 +1,6 @@
+import type { GuideStepModel, MatchCategory } from "@/domain/guide";
 import type { PouchCat, PouchItem } from "@/domain/pouch";
-import type { GuideStepModel, Makeup, MatchCategory } from "@/features/guide";
+import type { Makeup } from "@/vision/guide";
 
 export const CATEGORY_CAT: Record<MatchCategory, PouchCat> = {
   BASE: "베이스",

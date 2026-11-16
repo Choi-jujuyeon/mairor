@@ -70,7 +70,7 @@ vi.mock("@/features/gauge", () => ({
     }
   },
 }));
-vi.mock("@/features/guide", () => ({
+vi.mock("@/vision/guide", () => ({
   readPixels: mocks.pixels,
   saveBrowsFrom: mocks.saveBrows,
 }));

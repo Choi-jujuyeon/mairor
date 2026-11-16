@@ -3,7 +3,7 @@
 // 단계 수·종류는 영상마다 다르고, 화면은 이 목록 길이와 순서대로 돈다.
 // ponytail: API 클라이언트가 붙으면 가이드 조회 응답(Guide.steps)으로 바꾼다.
 import type { GuideAction } from "@/domain/session";
-import type { Makeup } from "@/features/guide";
+import type { Makeup } from "@/vision/guide";
 
 export interface MockGuideStep {
   stepId: string;

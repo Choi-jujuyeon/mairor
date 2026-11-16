@@ -1,7 +1,7 @@
 // 사용자 캠 화장의 진하기와 색감을 레퍼런스와 같은 눈금으로 잰다. AI tools/gauge/measure.py와 같은 식이다.
 // 값은 AI(Python)와 같이 쓰도록 shared/gauge/measure.v1.json에 둔다.
 
-import type { GaugeReference } from "@/features/guide";
+import type { GaugeReference } from "@/vision/guide";
 
 import type { Baseline } from "./baseline";
 import type { CellLab } from "./cells";

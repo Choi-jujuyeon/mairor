@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { GuideRenderer, loadDefaultGuideSet, loadGuideSet, type GuideSet } from "@/features/guide";
 import {
   CameraProvider,
   useCamera,
@@ -12,6 +11,7 @@ import {
   toScreen,
   type FaceFrame,
 } from "@/vision/face";
+import { GuideRenderer, loadDefaultGuideSet, loadGuideSet, type GuideSet } from "@/vision/guide";
 import { loadFaceMesh, type FaceMesh } from "@/vision/overlay";
 
 import { fitDetectedBrows, type BrowDetection, type FaceCrop } from "./brow-geometry";

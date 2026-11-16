@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import type { GuideModel, GuideStepModel } from "@/domain/guide";
 import type { PouchItem } from "@/domain/pouch";
-import type { GuideModel, GuideStepModel } from "@/features/guide";
 
 import { buildGuideReport, guideReportSummary, pickedCount } from "./guide-report";
 

@@ -1,7 +1,6 @@
+import { toGuideModel, type GuideModel } from "@/domain/guide/guide-model";
 import { isGuideId } from "@/domain/session";
 import { ApiError, errorMessage } from "@/lib/api";
-
-import { toGuideModel, type GuideModel } from "./guide-model";
 
 export type GuideLoad =
   | { status: "loading" }
