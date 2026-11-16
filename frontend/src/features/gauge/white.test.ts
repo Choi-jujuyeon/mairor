@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
-import { REGIONS } from "@/features/face";
-import type { FaceMesh } from "@/features/overlay";
+import { REGIONS } from "@/vision/face";
+import type { FaceMesh } from "@/vision/overlay";
 
 import { areaCells, madeCells } from "./area";
 import { GRID, MEASURED } from "./spec";

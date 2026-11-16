@@ -3,12 +3,12 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { clearFacePhoto, saveFaceBrows, saveFacePhoto } from "@/features/face/registered-photo";
+import { clearFacePhoto, saveFaceBrows, saveFacePhoto } from "@/vision/face/registered-photo";
 
 import type { GuideStep } from "./types";
 import { useBrowFit } from "./use-brow-fit";
 
-vi.mock("@/features/overlay", () => ({
+vi.mock("@/vision/overlay", () => ({
   loadFaceMesh: () => Promise.resolve({ triangles: [], uv: [] }),
 }));
 vi.mock("./brow-fit", () => ({

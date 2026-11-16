@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { PillButton } from "@/components/ui/pill-button";
-import { CameraError, openCamera } from "@/features/face";
+import { CameraError, openCamera } from "@/vision/face";
 import {
   BASIC_PHOTO_FRAME,
   calculatePhotoCaptureCrop,

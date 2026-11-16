@@ -1,6 +1,6 @@
-import type { MeshAnchor } from "@/features/face";
 import type { AreaGuideSet } from "@/features/guide";
-import type { FaceMesh } from "@/features/overlay";
+import type { MeshAnchor } from "@/vision/face";
+import type { FaceMesh } from "@/vision/overlay";
 
 import { GRID, MEASURED } from "./spec";
 import measure from "../../../../shared/gauge/measure.v1.json" with { type: "json" };

@@ -6,7 +6,6 @@ import { useEffect, useRef, useState } from "react";
 import { FlowSteps } from "@/components/flow-steps";
 import { IconButton } from "@/components/ui/icon-button";
 import { PillButton } from "@/components/ui/pill-button";
-import { facePhoto, useCamera, useHiddenVideo } from "@/features/face";
 import {
   faceRegistrationRequest,
   deleteFaceRegistration,
@@ -36,6 +35,7 @@ import {
   type AnalysisJobStatus,
   type FaceRegistrationRequest,
 } from "@/lib/api";
+import { facePhoto, useCamera, useHiddenVideo } from "@/vision/face";
 
 const PHASE_EN = ["Queued", "Fetching", "Scenes", "Detecting", "Steps", "Composing"];
 

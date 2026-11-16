@@ -6,8 +6,8 @@ import {
   type Point,
   type RegionName,
   type NormalizedRect,
-} from "@/features/face";
-import { resolveAnchor, type FaceMesh } from "@/features/overlay";
+} from "@/vision/face";
+import { resolveAnchor, type FaceMesh } from "@/vision/overlay";
 
 import { isThinArea } from "./thin-area";
 import type { GuideItem, GuideStep } from "./types";

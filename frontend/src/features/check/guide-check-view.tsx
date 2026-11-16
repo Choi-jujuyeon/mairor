@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { PillButton } from "@/components/ui/pill-button";
-import { facePhoto, useHiddenVideo } from "@/features/face";
 import {
   ExecutionMismatchError,
   executionSelections,
@@ -28,6 +27,7 @@ import { runHref, useSession, type Choice, type MatchKind } from "@/features/ses
 import { ApiError, errorMessage } from "@/lib/api";
 import { useTimeout } from "@/lib/hooks/use-timeout";
 import { cn } from "@/lib/utils";
+import { facePhoto, useHiddenVideo } from "@/vision/face";
 
 import { COMPAT_TYPES, isCompatible } from "./compat";
 import {

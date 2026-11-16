@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 
-import { useCamera, type NormalizedRect } from "@/features/face";
+import { useCamera, type NormalizedRect } from "@/vision/face";
 
 import {
   TABLET_WIDTH,

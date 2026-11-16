@@ -3,7 +3,7 @@ import {
   regionNamesError,
   type FaceFrame,
   type RegionName,
-} from "@/features/face";
+} from "@/vision/face";
 
 import { anchorError, MESH_VERSION, type FaceMesh } from "./mesh";
 import type { LayerSet, MakeupLayer } from "./types";

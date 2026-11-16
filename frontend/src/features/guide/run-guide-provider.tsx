@@ -13,9 +13,9 @@ import {
   type ReactNode,
 } from "react";
 
-import { facePhoto } from "@/features/face";
 import { faceReady, isRunPath, runHref, runRouteAction, useSession } from "@/features/session";
 import { GuideStatus } from "@/features/tutorial";
+import { facePhoto } from "@/vision/face";
 
 import { deleteFaceRegistration } from "./execution-api";
 import { fetchGuide } from "./guide-api";

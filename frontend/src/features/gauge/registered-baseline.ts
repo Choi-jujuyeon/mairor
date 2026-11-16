@@ -1,4 +1,4 @@
-import type { FaceFrame } from "@/features/face";
+import type { FaceFrame } from "@/vision/face";
 
 import { buildBaseline, type Baseline } from "./baseline";
 import { readCells, type Pixels } from "./cells";

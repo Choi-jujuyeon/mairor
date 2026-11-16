@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { observeCanvasSize } from "@/lib/canvas-size";
+import { isMirror } from "@/lib/mirror";
 import {
   DEFAULT_PREDICTION,
   FacePredictor,
@@ -23,10 +25,8 @@ import {
   type NormalizedRect,
   type ViewTransform,
   type TrackingIssue,
-} from "@/features/face";
-import { anchorError, loadFaceMesh, MESH_VERSION, type FaceMesh } from "@/features/overlay";
-import { observeCanvasSize } from "@/lib/canvas-size";
-import { isMirror } from "@/lib/mirror";
+} from "@/vision/face";
+import { anchorError, loadFaceMesh, MESH_VERSION, type FaceMesh } from "@/vision/overlay";
 
 import { buildDefaultGuideSet } from "./default-guides";
 import { GuideRenderer } from "./renderer";

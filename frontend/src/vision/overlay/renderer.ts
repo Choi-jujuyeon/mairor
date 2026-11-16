@@ -7,7 +7,7 @@ import {
   type Point,
   type RegionName,
   type ViewTransform,
-} from "@/features/face";
+} from "@/vision/face";
 
 import { isLayerVisible, isRegionInFrame, type PreparedLayer } from "./layers";
 import { UvMaskGl } from "./mask-gl";

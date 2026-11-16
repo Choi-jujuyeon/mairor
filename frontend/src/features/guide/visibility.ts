@@ -6,7 +6,7 @@ import {
   type FaceFrame,
   type NormalizedRect,
   type RegionName,
-} from "@/features/face";
+} from "@/vision/face";
 
 import { isStepInCrop } from "./tutorial-crop";
 import type { GuideStep } from "./types";

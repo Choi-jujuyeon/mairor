@@ -4,9 +4,9 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import TutorialGuidePage from "@/app/(live)/(camera)/tutorial/guide/page";
-import { clearFacePhoto, facePhoto, saveFacePhoto } from "@/features/face/registered-photo";
 import { SessionProvider, useSession } from "@/features/session/session-provider";
 import { api, ApiError } from "@/lib/api";
+import { clearFacePhoto, facePhoto, saveFacePhoto } from "@/vision/face/registered-photo";
 
 import { RunGuideProvider } from "./run-guide-provider";
 import { useGuide } from "./use-guide";
@@ -23,8 +23,8 @@ vi.mock("next/navigation", () => ({
   useRouter: () => nav.router,
 }));
 vi.mock("./guide-api", () => ({ fetchGuide: fetch }));
-vi.mock("@/features/face", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/features/face")>()),
+vi.mock("@/vision/face", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/vision/face")>()),
   useHiddenVideo: () => {},
 }));
 vi.mock("@/features/live", () => ({ CameraErrorNote: () => null }));

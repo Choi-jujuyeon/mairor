@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { observeCanvasSize } from "@/lib/canvas-size";
+import { isMirror } from "@/lib/mirror";
 import {
   containTransform,
   formatTiming,
@@ -11,9 +13,7 @@ import {
   mirrorScreen,
   useCamera,
   useFaceFrame,
-} from "@/features/face";
-import { observeCanvasSize } from "@/lib/canvas-size";
-import { isMirror } from "@/lib/mirror";
+} from "@/vision/face";
 
 import { loadLayerSet, type PreparedLayer } from "./layers";
 import { loadFaceMesh, type FaceMesh } from "./mesh";

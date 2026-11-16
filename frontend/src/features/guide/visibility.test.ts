@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isGuideVisible, type FaceFrame } from "@/features/face";
+import { isGuideVisible, type FaceFrame } from "@/vision/face";
 
 import type { GuideStep } from "./types";
 import { GuideVisibility, guideRegionAlpha, isStepVisible } from "./visibility";

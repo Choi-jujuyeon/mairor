@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import type { GuideShape } from "@/features/face";
-import type { FaceMesh } from "@/features/overlay";
+import type { GuideShape } from "@/vision/face";
+import type { FaceMesh } from "@/vision/overlay";
 
 import { isThinArea } from "./thin-area";
 

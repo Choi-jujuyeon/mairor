@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it, vi } from "vitest";
 
-import { REGIONS, type FaceFrame } from "@/features/face";
-import { resolveAnchor, type FaceMesh } from "@/features/overlay";
+import { REGIONS, type FaceFrame } from "@/vision/face";
+import { resolveAnchor, type FaceMesh } from "@/vision/overlay";
 
 import { buildDefaultGuideSet } from "./default-guides";
 import { GuideRenderer, hiddenSideFor, leftNormal } from "./renderer";

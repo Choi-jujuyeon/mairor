@@ -4,9 +4,9 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import LoadingPage from "@/app/(live)/loading/page";
-import { clearFacePhoto, facePhoto, saveFacePhoto } from "@/features/face/registered-photo";
 import { SessionProvider, useSession } from "@/features/session";
 import { api, ApiError, type AnalysisJobStatus } from "@/lib/api";
+import { clearFacePhoto, facePhoto, saveFacePhoto } from "@/vision/face/registered-photo";
 
 const mocks = vi.hoisted(() => ({
   query: new URLSearchParams("jobId=j1"),
@@ -24,8 +24,8 @@ const mocks = vi.hoisted(() => ({
 }));
 const GUIDE = "a0000000-0000-4000-8000-000000000001";
 vi.mock("next/navigation", () => ({ useRouter: () => mocks.router }));
-vi.mock("@/features/face", async (original) => ({
-  ...(await original<typeof import("@/features/face")>()),
+vi.mock("@/vision/face", async (original) => ({
+  ...(await original<typeof import("@/vision/face")>()),
   useCamera: () => ({ stop: mocks.stop }),
   useHiddenVideo: () => {},
 }));

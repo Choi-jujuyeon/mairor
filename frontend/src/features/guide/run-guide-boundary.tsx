@@ -3,9 +3,9 @@
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { facePhoto } from "@/features/face";
 import { faceReady, isRunPath, useSession, type RunRouteAction } from "@/features/session";
 import { GuideStatus } from "@/features/tutorial";
+import { facePhoto } from "@/vision/face";
 
 import { deleteFaceRegistration } from "./execution-api";
 import { useGuide } from "./use-guide";

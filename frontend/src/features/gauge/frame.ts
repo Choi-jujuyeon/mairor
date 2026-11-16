@@ -1,4 +1,4 @@
-import { faceBox, faceWidthRatio, type FaceFrame } from "@/features/face";
+import { faceBox, faceWidthRatio, type FaceFrame } from "@/vision/face";
 
 import type { Pixels } from "./cells";
 import type { FrameState } from "./stability";

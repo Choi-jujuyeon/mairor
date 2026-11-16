@@ -1,5 +1,5 @@
 // 현재 실행 화면과 완료 화면에 쓰는 로컬 캐시. 서버 리포트는 API에서 사진 URL을 다시 읽는다.
-import type { PhotoBox } from "@/features/face";
+import type { PhotoBox } from "@/vision/face";
 
 export interface StepPhoto {
   /** 얼굴 전체 사진 (JPEG data URL) */

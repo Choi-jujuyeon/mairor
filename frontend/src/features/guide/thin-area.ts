@@ -1,5 +1,5 @@
-import type { GuideShape } from "@/features/face";
-import type { FaceMesh } from "@/features/overlay";
+import type { GuideShape } from "@/vision/face";
+import type { FaceMesh } from "@/vision/overlay";
 
 /** 얼굴 지도(UV)에서 이 두께보다 얇은 영역을 얇은 띠로 본다. 아이라인 띠는 약 0.006, 애교살 띠는 약 0.03 */
 export const THIN_AREA_UV = 0.015;

@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
-import { REGIONS, type FaceFrame, type MeshAnchor } from "@/features/face";
-import type { FaceMesh } from "@/features/overlay";
+import { REGIONS, type FaceFrame, type MeshAnchor } from "@/vision/face";
+import type { FaceMesh } from "@/vision/overlay";
 
 import {
   alignBrowStep,
