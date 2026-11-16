@@ -66,7 +66,8 @@ public class RedisAccountSessionLock {
     try {
       redis.execute(RELEASE, List.of(key), token);
     } catch (RuntimeException e) {
-      // The lease expires automatically. Do not turn a completed login into an error because release failed.
+      // The lease expires automatically. Do not turn a completed login into an error because
+      // release failed.
       log.warn("Could not release account login lock; it will expire automatically");
       log.debug("Account login lock release failed", e);
     }

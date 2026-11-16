@@ -41,8 +41,7 @@ public class GoogleLoginConfig {
   }
 
   @Bean
-  @ConditionalOnProperty(
-      prefix = "app.oauth.google", name = "state-store", havingValue = "redis")
+  @ConditionalOnProperty(prefix = "app.oauth.google", name = "state-store", havingValue = "redis")
   GoogleAuthorizationStore redisGoogleAuthorizationStore(
       GoogleLoginProperties properties, StringRedisTemplate redis) {
     return new GoogleAuthorizationStore(properties.authorizationTtl(), redis);
@@ -59,8 +58,7 @@ public class GoogleLoginConfig {
   }
 
   @Bean
-  @ConditionalOnProperty(
-      prefix = "app.oauth.google", name = "state-store", havingValue = "redis")
+  @ConditionalOnProperty(prefix = "app.oauth.google", name = "state-store", havingValue = "redis")
   GoogleSignupStore redisGoogleSignupStore(
       GoogleLoginProperties properties, StringRedisTemplate redis) {
     return new GoogleSignupStore(properties.signupTtl(), redis);

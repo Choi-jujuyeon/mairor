@@ -15,7 +15,10 @@ public class LoginConfig {
 
   @Bean
   @ConditionalOnProperty(
-      prefix = "app.login", name = "attempt-store", havingValue = "memory", matchIfMissing = true)
+      prefix = "app.login",
+      name = "attempt-store",
+      havingValue = "memory",
+      matchIfMissing = true)
   LoginAttemptLimiter loginAttemptLimiter(LoginProperties properties) {
     log.warn("로그인 시도 제한을 인메모리로 처리합니다. 서버 1대에서만 정확하고 재시작하면 횟수와 잠금이 초기화됩니다.");
     return new InMemoryLoginAttemptLimiter(

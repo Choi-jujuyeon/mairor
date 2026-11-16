@@ -11,8 +11,8 @@ import org.springframework.data.redis.core.script.DefaultRedisScript;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Google 로 처음 온 사용자의 가입 대기를 약관·추가 정보를 받을 때까지 보관하는 저장소. callback 이 검증한 Google 계정만 넣고, 회원은 가입 완료
- * 때 만든다(동의 없이 회원을 만들지 않는다). 키는 브라우저 임시 쿠키 값의 해시다.
+ * Google 로 처음 온 사용자의 가입 대기를 약관·추가 정보를 받을 때까지 보관하는 저장소. callback 이 검증한 Google 계정만 넣고, 회원은 가입 완료 때
+ * 만든다(동의 없이 회원을 만들지 않는다). 키는 브라우저 임시 쿠키 값의 해시다.
  *
  * <p>운영 Redis 구현은 여러 API 인스턴스가 공유하고 만료 시 자동 삭제된다. 개발·테스트의 메모리 구현은 프로세스 안에서만 유효하다.
  */
@@ -76,7 +76,8 @@ public class GoogleSignupStore {
       try {
         StoredPending stored =
             new StoredPending(subject, email, name, pending.expiresAt().toEpochMilli());
-        redis.opsForValue()
+        redis
+            .opsForValue()
             .set(
                 KEY_PREFIX + keyHash,
                 JSON.writeValueAsString(stored),
@@ -91,8 +92,7 @@ public class GoogleSignupStore {
   /** 가입 대기를 읽는다. 지우지 않는다. 없거나 만료됐으면 비어 있다. */
   public Optional<Pending> find(String keyHash, Instant now) {
     Pending pending = redis == null ? entries.getIfPresent(keyHash) : read(keyHash);
-    return Optional.ofNullable(pending)
-        .filter(p -> now.isBefore(p.expiresAt()));
+    return Optional.ofNullable(pending).filter(p -> now.isBefore(p.expiresAt()));
   }
 
   /** 가입 대기를 꺼내고 지운다(가입 완료용, 1회). 없거나 만료됐으면 비어 있다. */
@@ -104,8 +104,7 @@ public class GoogleSignupStore {
       String json = redis.execute(TAKE, List.of(KEY_PREFIX + keyHash));
       pending = decode(json);
     }
-    return Optional.ofNullable(pending)
-        .filter(p -> now.isBefore(p.expiresAt()));
+    return Optional.ofNullable(pending).filter(p -> now.isBefore(p.expiresAt()));
   }
 
   private Pending read(String keyHash) {

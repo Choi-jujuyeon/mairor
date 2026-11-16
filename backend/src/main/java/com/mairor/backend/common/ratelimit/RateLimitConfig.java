@@ -16,7 +16,10 @@ public class RateLimitConfig {
   /** 이메일 중복 확인(API-USERS-011). 키는 클라이언트 IP. */
   @Bean
   @ConditionalOnProperty(
-      prefix = "app.rate-limit", name = "store-type", havingValue = "memory", matchIfMissing = true)
+      prefix = "app.rate-limit",
+      name = "store-type",
+      havingValue = "memory",
+      matchIfMissing = true)
   RateLimiter emailAvailabilityRateLimiter(RateLimitProperties properties) {
     log.warn("요청 제한을 인메모리로 처리합니다. 서버 1대에서만 정확하고 재시작하면 카운트가 초기화됩니다.");
     RateLimitProperties.Rule rule = properties.emailAvailability();
@@ -37,7 +40,10 @@ public class RateLimitConfig {
    */
   @Bean
   @ConditionalOnProperty(
-      prefix = "app.rate-limit", name = "store-type", havingValue = "memory", matchIfMissing = true)
+      prefix = "app.rate-limit",
+      name = "store-type",
+      havingValue = "memory",
+      matchIfMissing = true)
   RateLimiter emailVerificationRateLimiter(RateLimitProperties properties) {
     RateLimitProperties.Rule rule = properties.emailVerification();
     return new InMemoryRateLimiter(rule.limit(), rule.window());
@@ -57,7 +63,10 @@ public class RateLimitConfig {
    */
   @Bean
   @ConditionalOnProperty(
-      prefix = "app.rate-limit", name = "store-type", havingValue = "memory", matchIfMissing = true)
+      prefix = "app.rate-limit",
+      name = "store-type",
+      havingValue = "memory",
+      matchIfMissing = true)
   RateLimiter passwordResetRateLimiter(RateLimitProperties properties) {
     RateLimitProperties.Rule rule = properties.passwordReset();
     return new InMemoryRateLimiter(rule.limit(), rule.window());
@@ -74,7 +83,10 @@ public class RateLimitConfig {
   /** Google 로그인 시작(API-USERS-006). 키는 클라이언트 IP. 시작마다 인가 요청을 저장하므로 한 곳에서 저장소를 채우는 것을 막는다. */
   @Bean
   @ConditionalOnProperty(
-      prefix = "app.rate-limit", name = "store-type", havingValue = "memory", matchIfMissing = true)
+      prefix = "app.rate-limit",
+      name = "store-type",
+      havingValue = "memory",
+      matchIfMissing = true)
   RateLimiter googleLoginRateLimiter(RateLimitProperties properties) {
     RateLimitProperties.Rule rule = properties.googleLogin();
     return new InMemoryRateLimiter(rule.limit(), rule.window());

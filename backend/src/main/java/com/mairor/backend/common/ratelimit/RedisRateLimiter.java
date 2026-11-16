@@ -36,8 +36,7 @@ public class RedisRateLimiter implements RateLimiter {
   private final Duration window;
   private final String namespace;
 
-  public RedisRateLimiter(
-      StringRedisTemplate redis, String namespace, int limit, Duration window) {
+  public RedisRateLimiter(StringRedisTemplate redis, String namespace, int limit, Duration window) {
     if (namespace == null || namespace.isBlank()) {
       throw new IllegalArgumentException("namespace must not be blank");
     }

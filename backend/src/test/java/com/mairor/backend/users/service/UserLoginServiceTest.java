@@ -62,8 +62,8 @@ import org.springframework.security.web.csrf.XorCsrfTokenRequestAttributeHandler
 import org.springframework.test.util.ReflectionTestUtils;
 
 /**
- * 로그인 서비스 단위 테스트. 비밀번호 인코더는 실제 bcrypt 를 쓰고(스파이로 호출만 센다), 시도 제한기·BCrypt 게이트도 실제 구현이다. 세션 저장소와
- * 쿠키는 실제 HTTP 흐름 테스트에서 확인한다.
+ * 로그인 서비스 단위 테스트. 비밀번호 인코더는 실제 bcrypt 를 쓰고(스파이로 호출만 센다), 시도 제한기·BCrypt 게이트도 실제 구현이다. 세션 저장소와 쿠키는 실제
+ * HTTP 흐름 테스트에서 확인한다.
  */
 class UserLoginServiceTest {
 

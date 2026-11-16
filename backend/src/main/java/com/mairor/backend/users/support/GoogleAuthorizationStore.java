@@ -11,8 +11,8 @@ import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationRequest;
 
 /**
- * 진행 중인 Google 로그인(state·nonce·PKCE verifier 가 든 인가 요청)을 callback 때까지 보관하는 저장소. 키는 브라우저 임시 쿠키
- * 값의 해시라서 저장소 내용만으로는 쿠키를 만들 수 없다. 꺼내면 지워지므로 한 번만 쓸 수 있다.
+ * 진행 중인 Google 로그인(state·nonce·PKCE verifier 가 든 인가 요청)을 callback 때까지 보관하는 저장소. 키는 브라우저 임시 쿠키 값의
+ * 해시라서 저장소 내용만으로는 쿠키를 만들 수 없다. 꺼내면 지워지므로 한 번만 쓸 수 있다.
  *
  * <p>세션에 두지 않는 이유: 서비스 세션 쿠키가 {@code SameSite=Strict} 라 Google 에서 돌아오는 요청에 붙지 않고, 로그인 시작만으로 세션 행을
  * 만들지 않기 위해서다.
@@ -59,7 +59,8 @@ public class GoogleAuthorizationStore {
     if (redis == null) {
       entries.put(keyHash, new Entry(request, expiresAt));
     } else {
-      redis.opsForValue()
+      redis
+          .opsForValue()
           .set(
               KEY_PREFIX + keyHash,
               OAuth2AuthorizationRequestCodec.encode(request, expiresAt),
@@ -82,8 +83,6 @@ public class GoogleAuthorizationStore {
       return Optional.empty();
     }
     OAuth2AuthorizationRequestCodec.Decoded decoded = OAuth2AuthorizationRequestCodec.decode(json);
-    return now.isBefore(decoded.expiresAt())
-        ? Optional.of(decoded.request())
-        : Optional.empty();
+    return now.isBefore(decoded.expiresAt()) ? Optional.of(decoded.request()) : Optional.empty();
   }
 }
