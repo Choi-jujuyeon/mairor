@@ -121,7 +121,7 @@ app:
     from: ${MAIL_FROM:}
     from-name: ${MAIL_FROM_NAME:Mairor}
   verification-store:
-    # 인증 임시 상태 저장소. memory 만 있다 (서버 1대 전제)
+    # 인증 임시 상태 저장소. memory 는 개발용, 운영은 Redis 사용
     type: ${VERIFICATION_STORE:memory}
   email-verification:
     # 인증번호 해시용 비밀키. 비우면 기동할 때마다 임의로 만든다
