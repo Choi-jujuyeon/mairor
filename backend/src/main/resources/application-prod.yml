@@ -1,4 +1,13 @@
 spring:
+  data:
+    redis:
+      host: ${REDIS_HOST:redis}
+  session:
+    data:
+      redis:
+        namespace: mairor:session
+        repository-type: indexed
+        flush-mode: immediate
   jpa:
     hibernate:
       ddl-auto: validate

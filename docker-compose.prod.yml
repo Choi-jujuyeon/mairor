@@ -73,7 +73,7 @@ services:
     image: redis:7.4-alpine
     restart: unless-stopped
     logging: *logging
-    command: ["redis-server", "--appendonly", "yes"]
+    command: ["redis-server", "--appendonly", "yes", "--notify-keyspace-events", "Egx"]
     volumes:
       - redis-data:/data
     healthcheck:
@@ -100,6 +100,8 @@ services:
   api-a:
     <<: *backend
     deploy: *api-limits
+    environment:
+      SESSION_SWEEP_ENABLED: "false"
     networks:
       slot-a:
         aliases: [api]

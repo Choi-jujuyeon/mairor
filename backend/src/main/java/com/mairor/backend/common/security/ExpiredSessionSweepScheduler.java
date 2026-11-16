@@ -19,6 +19,11 @@ import org.springframework.stereotype.Component;
     name = "enabled",
     havingValue = "true",
     matchIfMissing = true)
+@ConditionalOnProperty(
+    prefix = "spring.session.data.redis",
+    name = "repository-type",
+    havingValue = "default",
+    matchIfMissing = true)
 class ExpiredSessionSweepScheduler {
 
   private static final Logger log = LoggerFactory.getLogger(ExpiredSessionSweepScheduler.class);

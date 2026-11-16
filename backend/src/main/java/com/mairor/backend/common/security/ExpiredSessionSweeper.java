@@ -10,6 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.session.FindByIndexNameSessionRepository;
 import org.springframework.stereotype.Component;
@@ -32,6 +33,11 @@ import org.springframework.stereotype.Component;
  * <p>만료 기준 시각은 Spring Session 이 쓰는 실제 시각이다. 서비스의 {@code Clock} 빈(테스트에서 옮겨지는 시계)과 섞지 않는다.
  */
 @Component
+@ConditionalOnProperty(
+    prefix = "spring.session.data.redis",
+    name = "repository-type",
+    havingValue = "default",
+    matchIfMissing = true)
 public class ExpiredSessionSweeper {
 
   private static final Logger log = LoggerFactory.getLogger(ExpiredSessionSweeper.class);

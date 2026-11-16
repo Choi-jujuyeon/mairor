@@ -77,7 +77,7 @@ Gradle test JVM 힙은 1 GiB, Spring 테스트 컨텍스트 캐시는 최대 8�
 | `SESSION_TIMEOUT` | `3d` | 서버 세션 유휴 만료. 마지막 인증 요청으로부터 이 시간이 지나면 다시 로그인해야 한다 |
 | `SESSION_COOKIE_MAX_AGE` | `3d` | 세션 쿠키 최대 수명. 인증 요청이 성공하면 이 값으로 갱신된다(절대 만료까지 남은 시간이 더 짧으면 그 값) |
 | `SESSION_ABSOLUTE_TIMEOUT` | `30d` | 절대 만료. 로그인 성공 시점부터 이 시간이 지나면 활동 중이어도 다시 로그인한다. 일반 요청으로 연장하지 않는다. 쿠키 최대 수명 ≤ 유휴 만료 ≤ 절대 만료 여야 하며 어긋나면 기동 실패 |
-| `SESSION_SWEEP_ENABLED` | `true` | 만료된 세션을 지우는 정리 작업을 예약한다. Spring Session 의 기본 정리 작업은 꺼 두었고(`spring.session.jdbc.cleanup-cron: "-"`) 이 작업이 대신한다. 지우기 전에 세션 종료 훅(`SessionEndHook`)을 호출하기 위해서다. `false` 면 **만료된 세션 행을 아무도 지우지 않으니** 테스트·점검에만 끈다 |
+| `SESSION_SWEEP_ENABLED` | `true` (JDBC fallback only) | JDBC 세션 저장소의 만료 세션 정리 작업을 예약한다. 운영의 Redis 세션은 만료 이벤트로 종료 훅을 호출하므로 이 설정을 사용하지 않는다. |
 | `SESSION_SWEEP_INTERVAL` | `1m` | 정리 작업 실행 간격(이전 실행이 끝난 뒤부터). 만료된 세션의 종료 훅은 만료 직후가 아니라 이 간격만큼 늦게 호출된다 |
 | `SESSION_SWEEP_BATCH_SIZE` | `100` | 한 번 실행에서 정리를 시도하는 세션 수의 상한. 넘으면 다음 실행에서 이어서 한다 |
 | `SESSION_SWEEP_RETRY_DELAY` | `5m` | 정리에 실패한(훅 또는 삭제 실패) 세션을 다시 시도하기까지 기다리는 시간. 그동안은 건너뛰어서 계속 실패하는 세션이 뒤의 정상 세션을 막지 않는다 |
@@ -161,11 +161,11 @@ Gradle test JVM 힙은 1 GiB, Spring 테스트 컨텍스트 캐시는 최대 8�
 
 - **PostgreSQL**: 회원 ID·이메일·비밀번호 해시·프로필·계정 상태·가입 일시, 약관 동의 내역 등 장기 보존할 기준 데이터.
 - **Redis**: 가입 이메일 인증과 비밀번호 재설정의 인증 코드 해시·시도 횟수·발송 제한·단기 토큰. 데이터는 자동 만료되며, 가입 인증과 재설정은 별도 키 공간으로 분리한다.
-- **로그인 세션**: 아직 PostgreSQL(Spring Session JDBC)에 저장한다. Redis 세션 전환과 계정별 동시 로그인 제한은 후속 단계에서 진행한다.
+- **로그인 세션**: Spring Session Redis 에 저장한다. PostgreSQL 에는 회원·프로필·비밀번호 해시·약관 동의 등 기준 데이터를 저장한다.
 
 ## 로그인·로그아웃
 
-서버 세션 + 쿠키 방식이다(JWT 없음). 세션은 PostgreSQL(Spring Session JDBC)에 저장한다.
+서버 세션 + 쿠키 방식이다(JWT 없음). 세션과 CSRF 상태는 Redis 에 저장하고, PostgreSQL 에는 회원 계정 기준 데이터를 저장한다.
 
 | API | 경로 | 설명 |
 |---|---|---|
@@ -180,7 +180,7 @@ Gradle test JVM 힙은 1 GiB, Spring 테스트 컨텍스트 캐시는 최대 8�
 - **CSRF**: 로그인 외 변경 요청(POST/PUT/PATCH/DELETE)은 `X-CSRF-TOKEN: <csrfToken>` 이 필요하다. 토큰은 로그인과 `/me` 응답으로만 받는다. 없거나 틀리면 403 `CSRF_INVALID`. 세션이 없는 변경 요청도 403 이다.
 - **세션 수명**: 유휴 3일(`SESSION_TIMEOUT`) · 쿠키 3일(`SESSION_COOKIE_MAX_AGE`, 인증 요청이 성공하면 갱신) · 절대 30일(`SESSION_ABSOLUTE_TIMEOUT`, 로그인 시점 기준). 만료되면 401.
 - **로그인 실패**: 미가입 이메일, 틀린 비밀번호, Google 전용 계정은 구분 없이 401 `USERS_INVALID_CREDENTIALS`. 이메일 하나에서 반복 실패하면 잠기고(429 `USERS_LOGIN_RATE_LIMITED` + `Retry-After`), 서버가 혼잡하면 429 `TOO_MANY_REQUESTS`. 수치는 위 환경변수 표(`LOGIN_*`).
-- **비밀번호 재설정과 겹친 로그인**: 로그인은 비밀번호를 확인할 때 읽은 비밀번호 버전(`users.password_version`)을 세션을 발급한 뒤 다시 읽어, 그 사이 재설정이 끝났으면 만든 세션을 버리고 401 `USERS_INVALID_CREDENTIALS` 로 끝낸다(실패 횟수에는 세지 않고 지표는 `password_changed`). 이 확인이 의미가 있도록 세션은 만들자마자 저장한다(`spring.session.jdbc.flush-mode: immediate`). 그래서 재설정이 세션 목록을 먼저 읽었다면 그 세션도 함께 끊긴다. 즉시 저장으로 바뀐 세션 쓰기: 인증된 일반 요청은 1건 그대로(마지막 접근 시각, 응답 커밋 대신 요청 처리 시작 시점), 로그인 성공은 2건 → 8건(속성마다 저장, 1회성), 로그아웃은 1건 → 2건.
+- **비밀번호 재설정과 겹친 로그인**: 로그인은 비밀번호를 확인할 때 읽은 비밀번호 버전(`users.password_version`)을 세션 발급 뒤 다시 읽는다. 그 사이 재설정이 끝났으면 세션을 버리고 401 `USERS_INVALID_CREDENTIALS` 를 반환한다. Redis 세션은 속성 변경을 즉시 저장(`spring.session.data.redis.flush-mode: immediate`)한다.
 - **기기 식별**: 기기는 `sessionRef` 로 가리킨다. 세션 ID(쿠키 값)와 다른 값이고, 다른 회원의 값이나 없는 값은 모두 404 다.
 - **Swagger 에서 호출**: `login` 을 실행하면 브라우저가 쿠키를 저장하고, 응답의 `csrfToken` 은 이후 변경 요청에 자동으로 실린다(Authorize 에 넣을 필요 없음). Swagger 출처(`http://localhost:8080`)가 `ALLOWED_ORIGINS` 에 있어야 한다.
 
@@ -201,7 +201,7 @@ Gradle test JVM 힙은 1 GiB, Spring 테스트 컨텍스트 캐시는 최대 8�
 | `mairor.session.failures` | `cause`: `store_unavailable` `corrupted_session` `unexpected` | 필터 단계의 세션 조회·저장·삭제 실패. 조회·저장·삭제 중 어느 쪽인지는 나누지 않는다(로그의 스택으로 본다) |
 | `mairor.session.cookie_refresh.failures` | 없음 | 세션 쿠키 갱신 실패. 갱신이 실패해도 업무 응답은 그대로 나간다 |
 | `mairor.session.end_hook.failures` | `reason`: `logout` `device_revoked` `all_devices_revoked` `replaced_by_login` `absolute_expired` `idle_expired` | 세션 종료 훅이 실패한 횟수. 어느 훅인지는 로그로 본다 |
-| `mairor.session.sweep.removed` / `mairor.session.sweep.failed` | 없음 | 만료된 세션을 정리 작업이 지운 횟수 / 지우지 못해(훅 또는 삭제 실패) 다음으로 미룬 횟수. 실패가 계속 늘면 종료 훅이 막혀 있는 것이다 |
+| `mairor.session.sweep.removed` / `mairor.session.sweep.failed` | 없음 | JDBC 정리 작업이 만료된 세션을 지운 횟수 / 지우지 못해 다음으로 미룬 횟수 |
 
 - 지표를 내보내는 방법(`/actuator/metrics`, Prometheus 등)과 알림 기준은 아직 정하지 않았다. 지금 노출하는 actuator 엔드포인트는 `health` 뿐이다. 노출 방식은 배포 환경(S15P31A306-203)에서 정한다.
 
@@ -226,7 +226,7 @@ class AbandonUnfinishedExecutions implements SessionEndHook {
 | `ALL_DEVICES_REVOKED` | 전체 로그아웃(세션마다 한 번, 현재 기기가 마지막) | 실패한 기기와 현재 기기는 남기고 나머지는 계속 처리한 뒤 오류 응답. 같은 요청으로 마무리 |
 | `REPLACED_BY_LOGIN` | 로그인된 쿠키로 다시 로그인하거나 다른 계정으로 전환해 이전 인증 세션이 대체됨 | 로그인은 막지 않는다. 이전 세션은 지워지고 실패는 로그·지표로만 남음 |
 | `ABSOLUTE_EXPIRED` | 로그인한 지 절대 만료 시간이 지남(요청이 올 때 발견) | 세션을 남기고 401 로 응답. 다음 요청에서 다시 시도. 단 로그인처럼 인증 없이 열린 경로로 온 요청은 만료 세션을 이어 쓰면 안 되므로 훅이 실패해도 지우고 계속 진행 |
-| `IDLE_EXPIRED` | 마지막 요청으로부터 유휴 만료 시간이 지남. 정리 작업(`ExpiredSessionSweeper`)이 호출 | 그 세션을 남기고 `SESSION_SWEEP_RETRY_DELAY` 뒤에 다시 시도 |
+| `IDLE_EXPIRED` | 마지막 요청부터 유휴 만료. Redis는 만료 이벤트, JDBC는 정리 작업(`ExpiredSessionSweeper`)으로 호출 | 엄격한 종료 경로와 달리 실패해도 세션은 이미 만료되어 있으므로 로그와 지표로 확인 |
 
 **구현이 지켜야 할 것**
 - **멱등이어야 한다.** 같은 세션에 두 번 이상 호출될 수 있다(실패 후 재시도, 정리 작업의 재시도, 서버 여러 대의 동시 정리). 최소 한 번 호출됨(at-least-once)이 보장이고 정확히 한 번은 보장하지 않는다.
@@ -236,7 +236,7 @@ class AbandonUnfinishedExecutions implements SessionEndHook {
 - 여러 구현이 있으면 `@Order` 순으로 호출된다. 엄격한 경로(로그아웃 계열, 절대 만료, 유휴 만료)에서는 앞 구현이 실패하면 뒤 구현은 호출되지 않는다.
 
 **한계**
-- 유휴 만료의 훅은 만료 직후가 아니라 정리 주기(`SESSION_SWEEP_INTERVAL`, 기본 1분)만큼 늦게 호출된다. Spring Session JDBC 는 만료 이벤트를 발행하지 않아서, Spring 의 기본 정리 작업을 끄고 `ExpiredSessionSweeper` 가 대신한다.
+- Redis 세션은 만료 이벤트를 받아 종료 훅을 호출한다. 개발·테스트의 JDBC 세션 저장소는 만료 이벤트가 없어 `ExpiredSessionSweeper` 가 정리 주기에 맞춰 훅을 호출한다.
 - 세션 행을 DB 에서 직접 지우는 등 이 경로들을 거치지 않고 사라지는 세션에는 호출되지 않는다.
 - 훅이 영구히 실패하면 그 세션의 만료된 행이 남아 매 재시도 때 훅이 다시 호출된다. 사용자에게는 영향이 없다(쓸 수 없는 상태). `mairor.session.end_hook.failures`, `mairor.session.sweep.failed` 로 알아챈다. 재시도 시각은 서버 메모리에만 있어서 재시작하면 즉시 다시 시도한다.
 - 서버를 여러 대 두면 같은 만료 행에 두 서버가 동시에 훅을 부를 수 있다(멱등으로 흡수).
@@ -268,7 +268,7 @@ class AbandonUnfinishedExecutions implements SessionEndHook {
 | 재설정·인증 IP 제한의 클라이언트 IP | **적용**. `X-Forwarded-For` 의 실제 IP 로 센다(위 "제약" 참고) |
 | Google 로그인 운영값 | **미적용**(208). 운영 환경변수 `GOOGLE_CLIENT_ID`·`GOOGLE_CLIENT_SECRET`·`GOOGLE_REDIRECT_URI`(prod 는 비어 있으면 기동 실패라 **머지 전에** 넣는다), GCP 에 운영 리디렉션 URI 등록, OAuth 동의 화면 "프로덕션 게시"(테스트 상태면 등록한 테스트 사용자만 로그인된다), 운영 DB 에 `user_identities` 테이블 |
 | Google 로그인과 슬롯 고정 | **확인 필요**(208). 인가 요청·가입 대기가 슬롯 메모리에 있어서 시작 → callback → 가입 완료가 같은 슬롯으로 가야 한다. ALB 고정 쿠키(`AWSALB`, SameSite 속성 없음 → 브라우저 기본 Lax)는 Google 에서 돌아오는 최상위 GET 에도 붙을 것으로 보지만 운영에서 한 번 확인한다. 어긋나면 `USERS_OAUTH_STATE_INVALID` · `USERS_GOOGLE_SIGNUP_EXPIRED` 로 끝나고 사용자는 Google 로 다시 시작한다 |
-| 배포 방식(새 프로세스와 옛 프로세스의 동시 기동) | **정함**(203). api 2개(슬롯 a · b)를 한 대씩 바꾸는 롤링. ALB 고정 세션(1시간)으로 한 브라우저는 같은 슬롯에 붙고, `EMAIL_VERIFICATION_SECRET` 은 두 슬롯이 같은 값, 만료 세션 정리는 슬롯 a 만 돈다(`SESSION_SWEEP_ENABLED=false`). 인메모리 인증 상태 · 재설정 잠금은 여전히 슬롯마다 따로라, 바뀌는 슬롯에서 진행 중이던 인증 · 재설정은 다시 해야 한다 |
+| 배포 방식(새 프로세스와 옛 프로세스의 동시 기동) | api 2개(슬롯 a · b)를 한 대씩 바꾸는 롤링. 로그인 세션은 Redis 를 공유하므로 ALB 고정 세션은 인증 상태 공유에 필요하지 않다. Redis 세션 키 공간과 `EMAIL_VERIFICATION_SECRET` 을 유지한다. 인메모리 로그인 실패 제한·재설정 잠금은 여전히 슬롯마다 따로라 슬롯 교체 중 상태가 초기화될 수 있다. |
 
 ## 비밀번호 재설정
 
@@ -409,7 +409,7 @@ SELECT EXISTS (
 두 조회 결과가 각각 `NULL`, `false`이면 `psql -v ON_ERROR_STOP=1 -d <DB> -f db/upgrade/324-guide-step-product-links.sql`을 실행합니다. 파일 내부의 적용 순서는 `guides.reference_version` 추가 → `guide_step_product_links` 테이블·인덱스·CHECK·FK 생성 → 색 변경 버전 갱신 트리거 생성이며, 전체가 트랜잭션으로 처리됩니다.
 
 - 적용은 BE(정윤)가 한다(S15P31A306-203). master 머지가 곧 운영 배포라, 스키마를 바꾸는 MR 은 **머지 전에** 운영 DB 에 적용한다. 그래서 옛 버전과 함께 돌아도 깨지지 않는 변경(추가 → 코드 전환 → 삭제)만 한다. 절차는 `deploy/README.md` "DB 스키마".
-- 세션 테이블(`spring_session*`)은 Spring Session 이 직접 만든다 (`initialize-schema: always`).
+- 운영 세션은 Redis 에 저장하므로 PostgreSQL `spring_session*` 테이블은 만들지 않는다. 테스트 전용 설정은 JDBC 세션 저장소를 사용한다.
 - 엔티티를 바꾸면 SQL 도 같이 고친다. 어긋나면 `UsersSchemaSqlTest`·`ProductsSchemaSqlTest`·`AnalysisSchemaSqlTest` 가 실패한다 (SQL 을 먼저 적용하고 `validate` 로 기동해 확인). `validate` 는 엔티티 전체를 검사하므로 스키마 SQL 을 추가하면 `schema-locations` 를 쓰는 모든 테스트에 같이 넣는다(`grep -rn schema-locations src/test`).
 - `analysis.sql` 의 부분 유일 인덱스 두 개(`uk_analysis_jobs_video_active`, `uk_guides_video_approved`)와 `increment_guide_reference_version_for_color_change` 트리거는 JPA로 표현할 수 없어 SQL에만 있다. `ddl-auto=update`로 만든 dev DB에는 트리거가 없으므로 색 변경 버전 갱신까지 확인하려면 SQL 초기화 DB를 쓰거나 `analysis.sql`의 트리거 정의를 적용한다.
 - `camera.sql`의 미연결 얼굴 등록 부분 유일 인덱스(`uk_face_registrations_registered`), 사진 소유자·세션 복합 FK 및 CHECK도 SQL 전용이다. dev의 `ddl-auto=update`만으로 이 규칙이 만들어지지 않으므로 SQL 초기화 DB에서 검증한다. 이미지 바이트는 DB에 저장하지 않으며 `session_id`는 내부 인가용으로만 사용한다.
@@ -546,7 +546,7 @@ ai ── POST api:8080/api/v1/internal/ai/guide-jobs/callback ──▶ guides.
 - 상태를 바꾸는 곳(worker 단계·AI 접수·진행 숫자·콜백·시간 초과·검수)은 저장 트랜잭션에서 `pg_notify('analysis_job', 작업 ID)` 를 보낸다(`AnalysisJobNotifier`). 커밋될 때만 전달된다.
 - api 프로세스마다 연결 풀 밖의 DB 연결 하나로 `LISTEN analysis_job` 하고(`PgNotificationListener`), 알림을 받으면 그 작업의 SSE 연결에 DB 에서 다시 읽은 상태를 보낸다(`SseHub`). 끊기면 다시 붙고 열린 작업 전부를 다시 보낸다. **SSE·LISTEN·주기 작업은 worker 프로세스에는 없다**(`@Profile("!worker")`).
 - 설정 `app.analysis.sse`: 연결 최대 `timeout` 30m(지나면 EventSource 가 다시 붙음), `ping-interval` 20s(ALB·nginx 60초 유휴 끊김보다 짧게), `reconcile-interval` 30s(알림을 놓쳐도 이 안에 맞춤), `listen-poll-timeout` 10s, `listen-retry-max` 30s. 폴링 간격 `app.analysis.status.poll-after` 3s.
-- 스케줄링(ping·맞추기)은 SSE 쪽에서 따로 켠다. 운영 api-b 는 `SESSION_SWEEP_ENABLED=false` 라 세션 정리 쪽 `@EnableScheduling` 이 없다.
+- 스케줄링(ping·맞추기)은 SSE 쪽에서 따로 켠다. 운영 Redis 세션은 만료 이벤트로 처리하므로 JDBC 정리 스케줄러를 켜지 않는다.
 - 앱이 내려갈 때 SSE 연결을 graceful shutdown 보다 먼저 닫는다(`SseHub` 의 `SmartLifecycle` 단계가 가장 높다). ALB 대상 그룹 연결 정리 대기(deregistration delay)는 기본 300초라 30초 안팎으로 줄이는 것을 제안한다(인프라 확인 필요).
 - 로컬로 직접 볼 때: SSE 는 api 프로세스에서만 뜨므로 api 와 worker 를 별도 프로세스로 띄우고(아래), `AI_CALLBACK_BASE_URL` 은 api 를 가리킨다. 회원이 볼 수 있게 운영 등록 작업의 `requested_by` 를 SQL 로 넣는다.
 
@@ -662,8 +662,8 @@ backend/
 
 - 도메인 패키지 안에서 컨트롤러 → 서비스 → 리포지토리 순으로 의존한다. `common` 은 도메인을 import 하지 않는다.
 - 컨텍스트 경로가 `/api` 이므로 컨트롤러 매핑은 `/v1/...` 처럼 그 뒤만 적는다.
-- 스키마 마이그레이션(Flyway)은 ERD 확정 후 도입한다. 그 전까지 dev 는 `ddl-auto=update`, 세션 테이블은 Spring Session 이 만든다.
+- 스키마 마이그레이션(Flyway)은 ERD 확정 후 도입한다. 그 전까지 dev 는 `ddl-auto=update`; 로그인 세션은 Redis 에 저장한다.
 
-`GUIDE_EXECUTION_ORPHAN_CLEANUP_ENABLED` (기본 `true`)는 세션 종료 훅을 거치지 못하고 Spring Session 행도 사라진 가이드 실행 복구를 제어한다. `app.session.sweep.interval`과 `app.session.sweep.batch-size` 설정을 사용해 실제 세션이 없는 `IN_PROGRESS` 실행만 찾아 포기 처리하며, 파일 정리는 사진 정리 스케줄러가 재시도한다.
+`GUIDE_EXECUTION_ORPHAN_CLEANUP_ENABLED` (기본 `true`)는 세션 종료 훅을 거치지 못하고 Spring Session 저장소에서도 사라진 가이드 실행 복구를 제어한다. `app.session.sweep.interval`과 `app.session.sweep.batch-size` 설정을 사용해 실제 세션이 없는 `IN_PROGRESS` 실행만 찾아 포기 처리하며, 파일 정리는 사진 정리 스케줄러가 재시도한다.
 
 S15P31A306-395 SQL은 2026-11-11 운영 DB에 적용했고, `guide_executions`·`execution_steps`·`history_records` 및 추가 제약의 검증을 확인했다. 다시 실행하지 않는다. 남은 배포 확인은 신규 코드의 `ddl-auto=validate` 기동과 사진 저장·읽기·삭제 스모크 테스트다. FE 연결 절차와 요청 예시는 [GUIDE 실행 FE 인계](docs/guide-execution-fe-handoff.md)를 참고한다.

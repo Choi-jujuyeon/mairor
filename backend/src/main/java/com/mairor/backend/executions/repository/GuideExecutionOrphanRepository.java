@@ -1,38 +1,78 @@
 package com.mairor.backend.executions.repository;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.session.FindByIndexNameSessionRepository;
+import org.springframework.session.Session;
 import org.springframework.stereotype.Repository;
 
-/** 세션 종료 훅이 실행되지 못한 뒤 세션 행까지 사라진 진행 실행을 찾는다. */
+/** Finds in-progress executions whose owning login session no longer exists. */
 @Repository
 public class GuideExecutionOrphanRepository {
+
   private final JdbcTemplate jdbc;
-  private final String sessionTable;
+  private final FindByIndexNameSessionRepository<? extends Session> sessions;
 
   public GuideExecutionOrphanRepository(
-      JdbcTemplate jdbc,
-      @Value("${spring.session.jdbc.table-name:SPRING_SESSION}") String sessionTable) {
-    if (sessionTable == null || !sessionTable.matches("[A-Za-z_][A-Za-z0-9_]*")) {
-      throw new IllegalArgumentException("세션 테이블 이름이 올바르지 않습니다.");
-    }
+      JdbcTemplate jdbc, FindByIndexNameSessionRepository<? extends Session> sessions) {
     this.jdbc = jdbc;
-    this.sessionTable = sessionTable;
+    this.sessions = sessions;
   }
 
   public List<OrphanExecution> findMissingSessions(int limit) {
-    return jdbc.query(
-        "select e.user_id, e.session_id from guide_executions e"
-            + " where e.status = 'IN_PROGRESS'"
-            + " and not exists (select 1 from "
-            + sessionTable
-            + " s where s.session_id = e.session_id)"
-            + " order by e.created_at, e.id limit ?",
-        (rs, row) ->
-            new OrphanExecution(rs.getObject("user_id", UUID.class), rs.getString("session_id")),
-        limit);
+    if (limit < 1) {
+      return List.of();
+    }
+    int pageSize = Math.max(limit, 100);
+    int offset = 0;
+    List<OrphanExecution> missing = new ArrayList<>();
+    Map<UUID, Set<String>> activeSessionsByUser = new HashMap<>();
+    while (missing.size() < limit) {
+      List<OrphanExecution> candidates =
+          jdbc.query(
+              "select e.user_id, e.session_id from guide_executions e"
+                  + " where e.status = 'IN_PROGRESS'"
+                  + " order by e.created_at, e.id limit ? offset ?",
+              (rs, row) ->
+                  new OrphanExecution(
+                      rs.getObject("user_id", UUID.class), rs.getString("session_id")),
+              pageSize,
+              offset);
+      if (candidates.isEmpty()) {
+        break;
+      }
+      for (OrphanExecution candidate : candidates) {
+        Set<String> activeIds =
+            activeSessionsByUser.computeIfAbsent(candidate.userId(), this::activeSessionIdsFor);
+        if (!activeIds.contains(candidate.sessionId())) {
+          missing.add(candidate);
+          if (missing.size() == limit) {
+            break;
+          }
+        }
+      }
+      offset += candidates.size();
+      if (candidates.size() < pageSize) {
+        break;
+      }
+    }
+    return missing;
+  }
+
+  private Set<String> activeSessionIdsFor(UUID userId) {
+    Set<String> ids = new HashSet<>();
+    for (Session session : sessions.findByPrincipalName(userId.toString()).values()) {
+      if (!session.isExpired()) {
+        ids.add(session.getId());
+      }
+    }
+    return ids;
   }
 
   public record OrphanExecution(UUID userId, String sessionId) {}
