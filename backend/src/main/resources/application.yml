@@ -141,6 +141,7 @@ app:
     # 인증번호를 확인한 뒤 새 비밀번호를 저장하기까지의 시간
     token-ttl: 10m
   rate-limit:
+    store-type: ${RATE_LIMIT_STORE:memory}
     # 키는 클라이언트 IP, 초과하면 429 + Retry-After
     email-availability:
       limit: ${RATE_LIMIT_EMAIL_AVAILABILITY_LIMIT:30}

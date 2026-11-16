@@ -70,6 +70,7 @@ Gradle test JVM 힙은 1 GiB, Spring 테스트 컨텍스트 캐시는 최대 8�
 | `LOGIN_ATTEMPT_STORE` | dev: `memory`, prod: `redis` | 로그인 실패 횟수·잠금 상태 저장소. Redis 구현은 이메일별 원자 연산으로 여러 API 인스턴스에서 제한을 공유한다 |
 | `PASSWORD_RESET_LOCK_STORE` | dev: `memory`, prod: `redis` | 같은 계정의 비밀번호 재설정 요청을 직렬화하는 잠금 저장소. Redis 잠금은 이메일별로 공유되고 5분 뒤 자동 만료된다 |
 | `GOOGLE_STATE_STORE` | dev: `memory`, prod: `redis` | Google 인가 요청(state·nonce·PKCE)과 가입 대기 정보를 저장한다. Redis 값은 10분 뒤 자동 만료되고 callback·가입 완료 때 1회 소비된다 |
+| `RATE_LIMIT_STORE` | dev: `memory`, prod: `redis` | 이메일 조회·인증번호 발송·비밀번호 재설정·Google 로그인 시작의 IP 요청 제한 저장소. Redis 는 용도별 카운터를 여러 API 인스턴스에서 공유한다 |
 | `RATE_LIMIT_EMAIL_AVAILABILITY_LIMIT` / `_WINDOW` | `30` / `1m` | 이메일 중복 확인의 IP 당 요청 제한 |
 | `RATE_LIMIT_EMAIL_VERIFICATION_LIMIT` / `_WINDOW` | `10` / `10m` | 인증번호 발송의 IP 당 요청 제한 |
 | `RATE_LIMIT_PASSWORD_RESET_LIMIT` / `_WINDOW` | `10` / `10m` | 비밀번호 재설정 인증번호 발송의 IP 당 요청 제한(가입 인증과 따로 센다) |
@@ -149,9 +150,9 @@ Gradle test JVM 힙은 1 GiB, Spring 테스트 컨텍스트 캐시는 최대 8�
 
 ### 인메모리 저장소의 한계
 
-요청 제한(`RateLimiter`)은 현재 서버 메모리에 있다. 로그인 실패 제한, 비밀번호 재설정 잠금, Google 인가 요청·가입 대기는 각각 `LOGIN_ATTEMPT_STORE=redis`, `PASSWORD_RESET_LOCK_STORE=redis`, `GOOGLE_STATE_STORE=redis`일 때 Redis에 저장한다. 가입 이메일 인증과 비밀번호 재설정 인증 데이터는 `VERIFICATION_STORE=redis`일 때 Redis에 저장하고, 기능별로 별도 키 공간을 사용한다.
+요청 제한(`RateLimiter`), 로그인 실패 제한, 비밀번호 재설정 잠금, Google 인가 요청·가입 대기는 각각 `RATE_LIMIT_STORE=redis`, `LOGIN_ATTEMPT_STORE=redis`, `PASSWORD_RESET_LOCK_STORE=redis`, `GOOGLE_STATE_STORE=redis`일 때 Redis에 저장한다. 가입 이메일 인증과 비밀번호 재설정 인증 데이터는 `VERIFICATION_STORE=redis`일 때 Redis에 저장하고, 기능별로 별도 키 공간을 사용한다.
 
-- Redis 를 선택하면 가입 이메일 인증·비밀번호 재설정 상태, 로그인 실패 제한, 재설정 잠금, Google OAuth 임시 상태를 여러 BE 인스턴스에서 공유한다. 각 `*_STORE=memory` 설정은 해당 상태를 프로세스 안에만 둔다.
+- Redis 를 선택하면 가입 이메일 인증·비밀번호 재설정 상태, IP 요청 제한, 로그인 실패 제한, 재설정 잠금, Google OAuth 임시 상태를 여러 BE 인스턴스에서 공유한다. 각 `*_STORE=memory` 설정은 해당 상태를 프로세스 안에만 둔다.
 - 메모리 저장소에 남은 진행 상태는 프로세스 재시작 시 사라진다. Redis 인증 데이터는 만료 전까지 유지되며, `EMAIL_VERIFICATION_SECRET` 이 없으면 재시작 때 해시 키가 바뀌어 기존 코드가 무효가 된다.
 - 로그인 시도 제한은 이메일 단위라서 **서로 다른 이메일로 오는 대량 시도는 막지 못한다.** 그 CPU·DB 소모는 `LOGIN_MAX_CONCURRENT_HASHES` 로 서버 전체 동시 처리 수(사용자 조회 + BCrypt)를 제한해 막고, IP 단위 제한은 프록시의 로그인 경로 요청 제한(배포 조건)에 맡긴다.
 - 저장소가 가득 차서(`LOGIN_MAX_ENTRIES`) 진행 중이 아닌 상태를 지우면 해당 이메일의 실패 횟수가 초기화된 것과 같다. Redis 에서 진행 중·잠금 상태만 남아 새 이메일을 받을 수 없으면 `SATURATED` 지표를 기록하고 429 `USERS_LOGIN_RATE_LIMITED` 로 거절한다.
@@ -163,7 +164,7 @@ Gradle test JVM 힙은 1 GiB, Spring 테스트 컨텍스트 캐시는 최대 8�
 ## 인증 데이터 저장 위치
 
 - **PostgreSQL**: 회원 ID·이메일·비밀번호 해시·프로필·계정 상태·가입 일시, 약관 동의 내역 등 장기 보존할 기준 데이터.
-- **Redis**: 가입 이메일 인증·비밀번호 재설정의 코드 해시·시도 횟수·발송 제한·단기 토큰, 로그인 실패 횟수·잠금, 재설정 분산 잠금, Google OAuth state·nonce·PKCE 와 가입 대기 이메일·이름·Google subject. 임시 값은 만료되며 기능별 키 공간으로 분리한다.
+- **Redis**: 가입 이메일 인증·비밀번호 재설정의 코드 해시·시도 횟수·발송 제한·단기 토큰, IP별 요청 창 카운터, 로그인 실패 횟수·잠금, 재설정 분산 잠금, Google OAuth state·nonce·PKCE 와 가입 대기 이메일·이름·Google subject. 임시 값은 만료되며 기능별 키 공간으로 분리한다.
 - **로그인 세션**: Spring Session Redis 에 저장한다. PostgreSQL 에는 회원·프로필·비밀번호 해시·약관 동의 등 기준 데이터를 저장한다.
 
 ## 로그인·로그아웃
@@ -272,7 +273,7 @@ class AbandonUnfinishedExecutions implements SessionEndHook {
 | 재설정·인증 IP 제한의 클라이언트 IP | **적용**. `X-Forwarded-For` 의 실제 IP 로 센다(위 "제약" 참고) |
 | Google 로그인 운영값 | **미적용**(208). 운영 환경변수 `GOOGLE_CLIENT_ID`·`GOOGLE_CLIENT_SECRET`·`GOOGLE_REDIRECT_URI`(prod 는 비어 있으면 기동 실패라 **머지 전에** 넣는다), GCP 에 운영 리디렉션 URI 등록, OAuth 동의 화면 "프로덕션 게시"(테스트 상태면 등록한 테스트 사용자만 로그인된다), 운영 DB 에 `user_identities` 테이블 |
 | Google 로그인과 슬롯 고정 | Google 인가 요청·가입 대기는 Redis 를 공유하므로 시작 → callback → 가입 완료가 서로 다른 슬롯에 도착해도 처리된다. ALB 고정 세션은 필요하지 않다. |
-| 배포 방식(새 프로세스와 옛 프로세스의 동시 기동) | api 2개(슬롯 a · b)를 한 대씩 바꾸는 롤링. 로그인 세션·로그인 실패 제한·비밀번호 재설정 잠금·Google 임시 상태는 Redis 를 공유하므로 ALB 고정 세션은 인증 상태 공유에 필요하지 않다. Redis 키 공간과 `EMAIL_VERIFICATION_SECRET` 을 유지한다. |
+| 배포 방식(새 프로세스와 옛 프로세스의 동시 기동) | api 2개(슬롯 a · b)를 한 대씩 바꾸는 롤링. 로그인 세션·IP 요청 제한·로그인 실패 제한·비밀번호 재설정 잠금·Google 임시 상태는 Redis 를 공유하므로 ALB 고정 세션은 인증 상태 공유에 필요하지 않다. Redis 키 공간과 `EMAIL_VERIFICATION_SECRET` 을 유지한다. |
 
 ## 비밀번호 재설정
 

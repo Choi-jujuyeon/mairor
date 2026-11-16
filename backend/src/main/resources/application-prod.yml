@@ -60,6 +60,8 @@ app:
     type: ${VERIFICATION_STORE:redis}
   password-reset:
     lock-store: ${PASSWORD_RESET_LOCK_STORE:redis}
+  rate-limit:
+    store-type: ${RATE_LIMIT_STORE:redis}
   oauth:
     google:
       state-store: ${GOOGLE_STATE_STORE:redis}
