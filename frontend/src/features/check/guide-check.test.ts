@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import type { PouchItem } from "@/domain/pouch";
+import { createRun } from "@/domain/session/run-state";
 import type { GuideStepModel } from "@/features/guide";
-import type { PouchItem } from "@/features/pouch";
-import { createRun } from "@/features/session/run-state";
 
 import {
   candidatesFor,

@@ -1,5 +1,13 @@
-import type { GuideStepModel, Makeup } from "@/features/guide";
-import type { PouchItem } from "@/features/pouch";
+import type { PouchCat, PouchItem } from "@/domain/pouch";
+import type { GuideStepModel, Makeup, MatchCategory } from "@/features/guide";
+
+export const CATEGORY_CAT: Record<MatchCategory, PouchCat> = {
+  BASE: "베이스",
+  EYE: "아이",
+  BROW: "브로우",
+  CHEEK: "치크",
+  LIP: "립",
+};
 
 /** 화장 종류별 후보 파우치 종류. 확정되지 않은 종류와 쉐딩은 넣지 않는다 */
 export const COMPAT_TYPES: Record<Makeup, readonly string[]> = {

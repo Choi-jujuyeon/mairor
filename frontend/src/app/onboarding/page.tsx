@@ -5,8 +5,9 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { PillButton } from "@/components/ui/pill-button";
-import { emptyDraft, PouchBoard, ProductSheet, type ProductDraft } from "@/features/pouch";
-import { useSession } from "@/features/session";
+import { emptyDraft, type ProductDraft } from "@/domain/pouch";
+import { useSession } from "@/domain/session";
+import { PouchBoard, ProductSheet } from "@/features/pouch";
 import { HowItWorksSlide } from "@/features/tutorial";
 import { cn } from "@/lib/utils";
 import { DEFAULT_POUCH } from "@/mocks/mock-data";

@@ -3,8 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
+import { useSession } from "@/domain/session";
 import { GuideDone } from "@/features/report";
-import { useSession } from "@/features/session";
 
 /** 실행 ID가 있는 실제 가이드 완료 화면만 허용한다. */
 export default function DonePage() {

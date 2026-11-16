@@ -4,7 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import LoadingPage from "@/app/(live)/loading/page";
-import { SessionProvider, useSession } from "@/features/session";
+import { SessionProvider, useSession } from "@/domain/session";
 import { api, ApiError, type AnalysisJobStatus } from "@/lib/api";
 import { clearFacePhoto, facePhoto, saveFacePhoto } from "@/vision/face/registered-photo";
 

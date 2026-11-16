@@ -3,8 +3,8 @@
 import { ArrowLeft } from "lucide-react";
 import { useState } from "react";
 
-import type { PouchItem } from "@/features/pouch";
-import type { Choice } from "@/features/session";
+import type { PouchItem } from "@/domain/pouch";
+import type { Choice } from "@/domain/session";
 import { cn } from "@/lib/utils";
 
 import { toneOf } from "./color";

@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactElement } from "react";
 
 import { IconButton } from "@/components/ui/icon-button";
 import { Modal } from "@/components/ui/modal";
+import { useSession } from "@/domain/session";
 import { groupSteps } from "@/features/guide";
 import {
   captureTiles,
@@ -17,7 +18,6 @@ import {
   useReport,
   type ReportRowPhoto,
 } from "@/features/report";
-import { useSession } from "@/features/session";
 import { ApiError, errorMessage } from "@/lib/api";
 import { useQuery } from "@/lib/hooks/use-query";
 

@@ -1,7 +1,7 @@
+import type { PouchItem } from "@/domain/pouch";
+import type { GuideReport, ReportSummary, RunState } from "@/domain/session";
 import { pickOf } from "@/features/check";
 import { categoryOfPart, type GuideModel } from "@/features/guide";
-import type { PouchItem } from "@/features/pouch";
-import type { GuideReport, ReportSummary, RunState } from "@/features/session";
 
 /** 남긴 단계 사진을 리포트에 보여 줄지. 촬영·기록과는 따로 끈다 */
 export const SHOW_STEP_PHOTOS = true;

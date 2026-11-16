@@ -1,6 +1,6 @@
 "use client";
 
-import type { Choice } from "@/features/session";
+import type { Choice } from "@/domain/session";
 import {
   api,
   ApiError,

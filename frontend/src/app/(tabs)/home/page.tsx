@@ -9,12 +9,13 @@ import { MirrorToggle } from "@/components/mirror-toggle";
 import { Modal } from "@/components/ui/modal";
 import { FieldError } from "@/components/ui/notice";
 import { PillButton } from "@/components/ui/pill-button";
+import { usePouchSync } from "@/domain/pouch";
+import { displayName, isGuideId, runHref, useSession } from "@/domain/session";
+import { videoThumb } from "@/domain/video";
 import { useLogout } from "@/features/auth";
 import { toPendingGuide, useLatestAnalysis } from "@/features/loading";
-import { PouchBoard, usePouchSync } from "@/features/pouch";
+import { PouchBoard } from "@/features/pouch";
 import { fromSummary, useReports } from "@/features/report";
-import { displayName, isGuideId, runHref, useSession } from "@/features/session";
-import { videoThumb } from "@/features/video";
 import { useQuery } from "@/lib/hooks/use-query";
 import { isMirror, subscribeMirror } from "@/lib/mirror";
 

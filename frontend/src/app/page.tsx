@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo } from "react";
 
 import { Stage } from "@/components/stage";
-import { useSession } from "@/features/session";
+import { useSession } from "@/domain/session";
 
 // 로고 점 패턴 (5×7)
 const GLYPHS: Record<string, string[]> = {
