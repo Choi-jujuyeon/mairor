@@ -1,13 +1,20 @@
 export {
-  displayName,
   EMPTY_RUN,
   SessionProvider,
   useSession,
+  useSessionActions,
   type Choice,
   type PendingGuide,
   type RunState,
   type SessionState,
 } from "./session-provider";
+export { displayName, useAuth, type AuthState } from "./auth";
+export { useDevice, type DeviceState } from "./device";
+export { useMyPouch } from "./pouch-store";
+export { useReports } from "./report-store";
+export { usePendingGuide } from "./pending-guide";
+export { useRun } from "./run-store";
+export { usePouchSync, type PouchSync } from "./pouch-sync";
 export {
   hasSame,
   matchCounts,

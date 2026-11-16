@@ -1,12 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
-import { useSession } from "@/domain/session";
 import {
   api,
-  ApiError,
   isAbortError,
   type PouchItemResponse,
   type PouchList,
@@ -22,7 +19,6 @@ import {
 } from "@/lib/api";
 
 import { catOf, type PouchItem } from "./catalog";
-import { awaitsCatalog, samePouch } from "./pouch-refresh";
 
 const ITEMS = "/v1/users/me/pouch-items";
 
@@ -145,6 +141,8 @@ export function getPouchItem(id: string, signal: AbortSignal) {
 
 // 끝난(실패 포함) 저장·삭제 수. 목록을 받는 동안 바뀌면 그 목록은 지난 것이다
 let writes = 0;
+/** 파우치 쓰기(등록·수정·삭제)가 끝난 횟수. 목록 응답이 그 사이 온 쓰기보다 오래됐는지 가릴 때 쓴다 */
+export const writeCount = () => writes;
 const wrote = <T>(p: Promise<T>) => p.finally(() => writes++);
 
 /** POST (API-POUCH-004) */
@@ -163,106 +161,11 @@ export function deletePouchItem(id: string) {
 }
 
 /** GET (API-POUCH-003). hasNext=false까지 모두 받는다 */
-async function fetchAllPouch(signal: AbortSignal) {
+export async function fetchAllPouch(signal: AbortSignal) {
   const items: PouchItemResponse[] = [];
   for (let page = 0; ; page++) {
     const r = await api.get<PouchList>(ITEMS, { query: { page, size: 100 }, signal });
     items.push(...r.items);
     if (!r.hasNext) return items;
   }
-}
-
-export type PouchSync = "idle" | "loading" | "ready" | "error";
-
-/** 카탈로그에 연결되지 않은 항목이 있을 때 목록을 다시 받는 간격과 지속 시간. 수집은 보통 몇 분 안에 끝난다 */
-const REFRESH_EVERY_MS = 15_000;
-const REFRESH_WINDOW_MS = 5 * 60_000;
-
-/** 로그인했으면 서버 파우치로 세션 파우치(state.pouch)를 바꾼다. 계정이 바뀌면 다시 받는다 */
-export function usePouchSync() {
-  const { state, sessionChecked, update, expireSession } = useSession();
-  const router = useRouter();
-  const account = sessionChecked && state.loggedIn ? state.email : null;
-  const on = account !== null;
-  const [attempt, setAttempt] = useState(0);
-  const [status, setStatus] = useState<PouchSync>("idle");
-  const [error, setError] = useState<unknown>(null);
-
-  useEffect(() => {
-    if (!on) return;
-    /* eslint-disable react-hooks/set-state-in-effect -- 로그인 상태가 바뀔 때만 다시 받는다 */
-    setStatus("loading");
-    setError(null);
-    /* eslint-enable react-hooks/set-state-in-effect */
-    const controller = new AbortController();
-    const seen = writes;
-    fetchAllPouch(controller.signal).then(
-      (items) => {
-        if (writes !== seen) return setAttempt((n) => n + 1);
-        update({ pouch: items.map(fromApi) });
-        setStatus("ready");
-      },
-      (e: unknown) => {
-        if (isAbortError(e)) return;
-        if (e instanceof ApiError && e.code === "UNAUTHORIZED") {
-          expireSession();
-          router.replace("/login?expired=basic");
-          return;
-        }
-        setError(e);
-        setStatus("error");
-      },
-    );
-    return () => {
-      controller.abort();
-      setStatus("idle");
-    };
-  }, [on, account, attempt, update, expireSession, router]);
-
-  // 수집이 끝나 카탈로그 색이 채워지면 보이는 색이 바뀐다(S15P31A306-531). 화면을 다시 보게 되면(탭 복귀·포커스) 받고,
-  // 카탈로그에 연결되지 않은 항목이 있는 동안은 일정 시간 주기적으로 조용히 다시 받는다(로딩 표시 없이, 바뀐 것만 반영)
-  const pouchRef = useRef(state.pouch);
-  useEffect(() => {
-    pouchRef.current = state.pouch;
-  });
-  const waiting = on && awaitsCatalog(state.pouch);
-  useEffect(() => {
-    if (!on) return;
-    let controller: AbortController | null = null;
-    const refresh = () => {
-      if (document.visibilityState !== "visible") return;
-      controller?.abort();
-      const own = new AbortController();
-      controller = own;
-      const seen = writes;
-      fetchAllPouch(own.signal).then(
-        (items) => {
-          if (writes !== seen) return;
-          const next = items.map(fromApi);
-          if (!samePouch(pouchRef.current, next)) update({ pouch: next });
-        },
-        () => {},
-      );
-    };
-    document.addEventListener("visibilitychange", refresh);
-    window.addEventListener("focus", refresh);
-    const stopAt = Date.now() + REFRESH_WINDOW_MS;
-    let timer: ReturnType<typeof setInterval> | undefined;
-    if (waiting) {
-      timer = setInterval(() => {
-        if (Date.now() >= stopAt) clearInterval(timer);
-        else refresh();
-      }, REFRESH_EVERY_MS);
-    }
-    return () => {
-      document.removeEventListener("visibilitychange", refresh);
-      window.removeEventListener("focus", refresh);
-      clearInterval(timer);
-      controller?.abort();
-    };
-  }, [on, account, waiting, update]);
-
-  // effect가 돌기 전 첫 렌더도 loading으로 알려 지난 파우치가 보이지 않게 한다
-  const shown: PouchSync = !on ? "idle" : status === "idle" ? "loading" : status;
-  return { status: shown, error, retry: () => setAttempt((n) => n + 1) };
 }

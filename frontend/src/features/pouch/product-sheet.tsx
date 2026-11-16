@@ -2,7 +2,7 @@
 
 import { Check, ChevronDown, Pencil, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { Modal } from "@/components/ui/modal";
 import { PillButton } from "@/components/ui/pill-button";
@@ -32,7 +32,7 @@ import {
   useCategories,
   useProductSuggestions,
 } from "@/domain/pouch/pouch-api";
-import { useSession } from "@/domain/session";
+import { useAuth, useMyPouch, useSessionActions } from "@/domain/session";
 import {
   ApiError,
   errorMessage,
@@ -79,7 +79,9 @@ export function ProductSheet({
   onSaved?: (item: PouchItem, isNew: boolean) => void;
 }) {
   const router = useRouter();
-  const { state, update, expireSession } = useSession();
+  const { loggedIn, email } = useAuth();
+  const { pouch, setPouch } = useMyPouch();
+  const { expireSession } = useSessionActions();
   const cats = useCategories();
   const [f, setF] = useState<ProductDraft>(draft);
   // 컬러 목록을 연 때의 key. 입력(분류·종류·브랜드·제품명)이 바뀌면 저절로 닫힌다
@@ -109,7 +111,7 @@ export function ProductSheet({
   const shades = product?.shades ?? [];
   const dup =
     ready &&
-    state.pouch.some(
+    pouch.some(
       (p) =>
         p.id !== f.id &&
         norm(p.brand) === norm(f.brand) &&
@@ -117,7 +119,7 @@ export function ProductSheet({
         norm(p.shade) === norm(f.shade),
     );
   // 로그인 전에는 서버에 저장할 수 없어 읽기만 한다
-  const guest = !state.loggedIn;
+  const guest = !loggedIn;
   const canSave = ready && !!type && !dup && !busy && !guest;
   const noColor = custom && !f.color;
   // 후보는 로그인 뒤에만 받는다. 이미 카탈로그 제품에 연결됐거나 입력이 짧으면 묻지 않는다
@@ -130,7 +132,7 @@ export function ProductSheet({
 
   // 401이면 세션이 끝난 것이라 로그인으로 보낸다. 로그인 전(읽기 전용)에는 보내지 않는다
   const goLogin = (e: unknown) => {
-    if (!(state.loggedIn && e instanceof ApiError && e.code === "UNAUTHORIZED")) return false;
+    if (!(loggedIn && e instanceof ApiError && e.code === "UNAUTHORIZED")) return false;
     expireSession();
     router.replace("/login?expired=basic");
     return true;
@@ -183,9 +185,12 @@ export function ProductSheet({
   };
 
   // 응답이 오기 전에 로그아웃·계정 변경이 있었으면 그 응답을 지금 파우치에 넣지 않는다
-  const owner = state.email;
-  const mine = (prev: { loggedIn: boolean; email: string }) =>
-    prev.loggedIn && prev.email === owner;
+  const owner = email;
+  const authNow = useRef({ loggedIn, email });
+  useLayoutEffect(() => {
+    authNow.current = { loggedIn, email };
+  });
+  const mine = () => authNow.current.loggedIn && authNow.current.email === owner;
 
   const save = async () => {
     if (!canSave || !type) return;
@@ -200,15 +205,12 @@ export function ProductSheet({
       const id = f.id;
       const res = id ? await updatePouchItem(id, toUpdate(body)) : await createPouchItem(body);
       const item = fromApi(res.item);
-      update((prev) =>
-        !mine(prev)
-          ? {}
-          : {
-              pouch: isEdit
-                ? prev.pouch.map((p) => (p.id === item.id ? item : p))
-                : [item, ...prev.pouch.filter((p) => p.id !== item.id)],
-            },
-      );
+      if (mine())
+        setPouch((prev) =>
+          isEdit
+            ? prev.map((p) => (p.id === item.id ? item : p))
+            : [item, ...prev.filter((p) => p.id !== item.id)],
+        );
       onSaved?.(item, !isEdit);
       onClose();
     } catch (e) {
@@ -233,7 +235,7 @@ export function ProductSheet({
         return;
       }
     }
-    update((prev) => (mine(prev) ? { pouch: prev.pouch.filter((p) => p.id !== id) } : {}));
+    if (mine()) setPouch((prev) => prev.filter((p) => p.id !== id));
     onClose();
   };
 

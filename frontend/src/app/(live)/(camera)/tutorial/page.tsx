@@ -28,7 +28,8 @@ import {
   saveStepPhoto,
   type StepPhoto,
   stepPhoto,
-  useSession,
+  useMyPouch,
+  useRun,
   type GuideAction,
   type RefProduct,
 } from "@/domain/session";
@@ -133,13 +134,13 @@ function photoRegionsOf(s: TutorialStep, area: GuideArea | null, defaults: Guide
  */
 export default function TutorialPage() {
   const query = useQuery();
-  const { state } = useSession();
+  const { run } = useRun();
   const router = useRouter();
   useEffect(() => {
-    if (state.run.mode !== "guide") router.replace("/select");
-  }, [router, state.run.mode]);
+    if (run.mode !== "guide") router.replace("/select");
+  }, [router, run.mode]);
   if (!query) return null;
-  return state.run.mode === "guide" ? <GuideTutorial /> : null;
+  return run.mode === "guide" ? <GuideTutorial /> : null;
 }
 
 function GuideTutorial() {
@@ -285,9 +286,9 @@ function useExecutionProducts(executionId: string | null) {
 function TutorialRun({ steps, area }: { steps: TutorialStep[]; area: GuideArea | null }) {
   const router = useRouter();
   const query = useQuery();
-  const { state, updateRun, endRun, completeRun, isCurrentRun } = useSession();
+  const { pouch } = useMyPouch();
+  const { run, updateRun, endRun, completeRun, isCurrentRun } = useRun();
   const { load } = useGuide();
-  const run = state.run;
   const alert = parseAlert(query?.get("alert"));
 
   const [defaults, setDefaults] = useState<GuideSet | null>(null);
@@ -339,9 +340,9 @@ function TutorialRun({ steps, area }: { steps: TutorialStep[]; area: GuideArea |
   const group = groups[g];
   const groupLast = step === group.end - 1;
   // 샘플은 내 파우치와 맞춰 본다. 가이드 조회 응답은 아직 맞춰 보지 않아(제품 매칭 전) null
-  const pr = info.ref ? matchFor(info.ref, run, state.pouch) : null;
+  const pr = info.ref ? matchFor(info.ref, run, pouch) : null;
   // 실제 가이드의 선택은 표시만 하고 촬영·게이지 판단에는 쓰지 않는다
-  const pick = info.ref ? null : pickOf(info.stepId, run.choice, state.pouch);
+  const pick = info.ref ? null : pickOf(info.stepId, run.choice, pouch);
   const hasProduct = !!pr && pr.kind !== "none";
   // 동작을 하나씩 넘기는지. 샘플에서 제품이 없는 단계만 동작을 한꺼번에 보여 주고 바로 건너뛸 수 있다
   const paced = hasProduct || !pr;
@@ -382,8 +383,7 @@ function TutorialRun({ steps, area }: { steps: TutorialStep[]; area: GuideArea |
   const paused = run.mode === "guide" && (load.status !== "ready" || load.checking || !!load.error);
   // 묶음 안 다음 단계가 게이지를 띄우면 그 단계 시작 기준이 필요하다
   const nextInfo = groupLast ? null : steps[step + 1];
-  const nextSkipped =
-    !!nextInfo && pickOf(nextInfo.stepId, run.choice, state.pouch).kind === "skipped";
+  const nextSkipped = !!nextInfo && pickOf(nextInfo.stepId, run.choice, pouch).kind === "skipped";
   const nextNeedsBaseline = useMemo(() => {
     if (!nextInfo) return false;
     const ref = stepGauge(subsOf(nextInfo, area));
@@ -680,9 +680,9 @@ function TutorialRun({ steps, area }: { steps: TutorialStep[]; area: GuideArea |
   };
   /** 단계에서 쓸 내 제품 이름. 제품 없이 하면 null */
   const productNameOf = (s: TutorialStep) => {
-    const picked = pickOf(s.stepId, run.choice, state.pouch);
+    const picked = pickOf(s.stepId, run.choice, pouch);
     if (picked.kind === "skipped") return null;
-    const matched = s.ref ? matchFor(s.ref, run, state.pouch).p : null;
+    const matched = s.ref ? matchFor(s.ref, run, pouch).p : null;
     const item = picked.kind === "picked" ? picked.item : matched;
     return item ? `${item.brand} ${item.name}` : null;
   };

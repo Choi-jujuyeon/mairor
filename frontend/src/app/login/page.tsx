@@ -10,7 +10,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { FieldError, Notice } from "@/components/ui/notice";
 import { PillButton } from "@/components/ui/pill-button";
 import { TextField } from "@/components/ui/text-field";
-import { useSession } from "@/domain/session";
+import { useDevice, useSessionActions } from "@/domain/session";
 import { PasswordReset } from "@/features/auth";
 import {
   api,
@@ -48,7 +48,8 @@ const startGoogle = () => window.location.assign(apiUrl("/v1/users/oauth/google"
 export default function LoginPage() {
   const router = useRouter();
   const query = useQuery();
-  const { state, sessionChecked, signIn } = useSession();
+  const { onboarded } = useDevice();
+  const { sessionChecked, signIn } = useSessionActions();
 
   const [mode, setMode] = useState<Mode>("pick");
   const [email, setEmail] = useState("");
@@ -90,7 +91,7 @@ export default function LoginPage() {
   /** 로그인 성공. 이 기기에서 온보딩을 안 봤으면 온보딩으로 */
   const finish = (user: Pick<User, "email" | "nickname">, csrfToken?: string) => {
     signIn(user, csrfToken);
-    router.replace(state.onboarded ? "/home" : "/onboarding");
+    router.replace(onboarded ? "/home" : "/onboarding");
   };
 
   /** 이메일 로그인. 반복해서 틀리면 서버가 잠그고(429), 그동안은 Retry-After 초만큼 버튼을 막는다 */
