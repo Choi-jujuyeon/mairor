@@ -37,10 +37,11 @@
         "color": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["name", "anchor", "weight"],
+          "required": ["name", "anchor", "degree", "weight"],
           "properties": {
             "name": { "const": "mix" },
             "anchor": { "const": "white" },
+            "degree": { "enum": ["full", "chroma"], "description": "chroma이면 두 흰자를 각자 밝기 Y로 나눈 뒤 견줘 색만 맞춘다" },
             "weight": { "type": "number" }
           }
         },

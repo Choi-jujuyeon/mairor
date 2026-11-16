@@ -251,6 +251,7 @@ def spec() -> dict:
             "color": {
                 "name": cm.COLOR_METHOD.name,
                 "anchor": cm.COLOR_METHOD.anchor,
+                "degree": cm.COLOR_METHOD.degree,
                 "weight": cm.COLOR_METHOD.weight,
             },
             "dark": {

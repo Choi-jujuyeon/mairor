@@ -119,7 +119,7 @@ function fillPolygon(ixy, width, height, hline) {
 4. **영역 색**: 영역 칸 중 기준 칸이고 지금 값이 있는 칸이 `area.minCells`보다 적으면 `tooFewCells`. 아니면 그 칸들의 단계 시작 기준 색과 조명을 뺀 지금 색을 채널마다 가운데 값(Lab)으로 낸다. 둘 다 선형으로 바꾸고 0 아래를 0으로 자른다(위는 자르지 않는다). 사용자 바르기 전 색 Ub, 바른 뒤 색 Ua다.
 5. **레퍼런스 색**: 레퍼런스 바르기 전 색 Rb = `gauge.color.lab − gauge.effect.delta`, 바른 뒤 색 Ra = `gauge.color.lab`을 선형으로 바꾸고 0 아래를 0으로 자른다. `gauge.color` · `gauge.effect`가 없으면 `noReference`다(`gauge.reason`이 있으면 둘 다 null이다).
 6. **맞추기**: `methods.darkMakeups`(눈썹 · 아이라인)는 `local`, 나머지는 `mix`다. 모두 선형 RGB 세 채널이다.
-   - `mix`(흰자 기준 혼합 모델): 흰자가 레퍼런스 · 사용자 중 하나라도 없으면 `noWhite`. 레퍼런스 변화 d = Ra − Rb. 채널마다 필요한 양 = d < 0이면 −d ÷ max(Rb, 10⁻⁶), 아니면 d ÷ max(1 − Rb, 10⁻⁶). 레퍼런스 바른 양 α = 세 채널 중 가장 큰 값을 `methods.leastPaintMin`~1로 자른 값. 안료 색 = Rb + d ÷ α(자르지 않음). 흰자 비 g = max(사용자 흰자, 10⁻⁶) ÷ max(레퍼런스 흰자, 10⁻⁶)(채널마다, `methods.color.weight` = 1제곱). 목표 색 = Ub + α (g × 안료 색 − Ub)를 0 아래만 0으로.
+   - `mix`(흰자 기준 혼합 모델): 흰자가 레퍼런스 · 사용자 중 하나라도 없으면 `noWhite`. 레퍼런스 변화 d = Ra − Rb. 채널마다 필요한 양 = d < 0이면 −d ÷ max(Rb, 10⁻⁶), 아니면 d ÷ max(1 − Rb, 10⁻⁶). 레퍼런스 바른 양 α = 세 채널 중 가장 큰 값을 `methods.leastPaintMin`~1로 자른 값. 안료 색 = Rb + d ÷ α(자르지 않음). 흰자 비 g = max(사용자 흰자, 10⁻⁶) ÷ max(레퍼런스 흰자, 10⁻⁶)(채널마다, `methods.color.weight` = 1제곱). `methods.color.degree`가 `chroma`이면 g를 다시 밝기 비 (Yu ÷ Yr)로 나눠 색만 맞춘다. Y는 0 아래를 10⁻⁶으로 올린 흰자의 0.2126 R + 0.7152 G + 0.0722 B(선형)다. 흰자 밝기는 시선 · 눈꺼풀 그늘에 따라 같은 사람에서도 20~33% 흔들려서다([DEMO_AI_CHECK](../../docs/experiments/DEMO_AI_CHECK.md)). 목표 색 = Ub + α (g × 안료 색 − Ub)를 0 아래만 0으로.
    - `local`(자리마다 비율): 목표 색 = 채널마다 Ub × Ra ÷ max(Rb, 10⁻⁶). 사용자 바른 뒤 색은 Ua 그대로다. 흰자를 쓰지 않는다.
    - 바탕 B = Lab(Ub), 목표 T = Lab(목표 색), 사용자 U = Lab(Ua)다.
 7. **진하기 비율 · 막대**: 목표 효과 t = T − B(Lab). |t|² = 0이면 `noReference`. 비율 = (U − B) · t ÷ |t|²(Lab 내적, 목표 효과 방향으로 투영한 길이 ÷ 목표 효과 길이), 0보다 작으면 0이다. 막대 = 비율 × `bar.atReference`를 0~`bar.max`로 자른 값, 위치선은 `bar.atReference`. 목표 효과 크기 `target` = ΔE2000(B, T).
@@ -141,7 +141,7 @@ function fillPolygon(ixy, width, height, hline) {
    - `far`: 얼굴 윤곽 폭 비율 < `frame.faceWidthMin`. FE `tracking-issue.ts`의 `faceWidthRatio`(윤곽 점을 234 → 454 방향에 투영한 폭 ÷ 영상 너비)다.
    - `dark` · `bright`: 얼굴 밝기 < `frame.brightness[0]` 또는 > `frame.brightness[1]`. FE `face-register.ts`의 `faceBrightness`(얼굴 상자를 사방 25% 줄여 16 × 16으로 줄인 뒤 0.299 R + 0.587 G + 0.114 B 평균)다. 못 쟀으면 보지 않는다.
    - `lightChanged`: 카메라 흔들림 크기(위 5번, 그 사진 한 장 · 단계 시작 기준) > `frame.driftMax`. 못 쟀으면 보지 않는다.
-   - `eyesClosed`: 화장 종류가 `frame.eyeMakeups`이고 눈 뜬 정도 < `frame.eyesOpenMin`. 눈 뜬 정도는 눈마다 점 6개(왼쪽부터 33, 160, 158, 133, 153, 144와 362, 385, 387, 263, 373, 380)를 픽셀 좌표(x × 너비, y × 높이)로 바꿔 (|p1 − p5| + |p2 − p4|) ÷ (2 |p0 − p3|)이고, 두 눈 중 작은 쪽이다.
+   - `eyesClosed`: 화장 종류가 `frame.eyeMakeups`이고 눈 뜬 정도 < `frame.eyesOpenMin`. 눈 뜬 정도는 눈마다 MediaPipe 얼굴 표정 값 `eyeBlinkLeft` · `eyeBlinkRight`로 1 − eyeBlink ÷ 0.5를 0~1로 자른 값이고(FE 얼굴 추적 `closedBlink` 0.5와 같음), 두 눈 중 작은 쪽이다. 기준 사진 조건 `baseline` `frames.eyesOpenMin`도 같은 값으로 본다. 예전 점 6개 비율((|p1 − p5| + |p2 − p4|) ÷ (2 |p0 − p3|))은 눈 모양에 따라 뜬 눈도 0.12~0.2로 읽혀 쓰지 않는다. 같은 문턱(0.25 · 0.2)이 이 값에서 맞는 근거는 [DEMO_AI_CHECK](../../docs/experiments/DEMO_AI_CHECK.md)에 있다.
    - `covered`: 영역 가린 몫 > `frame.areaCoverMax`(아래 2번).
 2. **가림**: 가린 픽셀은 AI 가림 찾기 모델(`ai/app/weights/occlusion_bisenet.v1.onnx`, 출력 라벨 19가 가림)로 찾는다. 브라우저용은 `ai/tools/gauge/export_occlusion_web.py`로 이 줄이기 전 모델(32비트)에서 입력 크기를 바꿀 수 있게 만든 사본이다. 서버가 쓰는 8비트 판(`occlusion_bisenet.v1.int8.onnx`)은 이 도구로 바꿀 수 없다.
    - 입력: 얼굴 점 478개를 감싼 상자의 긴 변 × 1.4인 정사각형(가운데는 상자 가운데, 왼쪽 위 · 한 변은 반올림)을 검정으로 채운 캔버스에 사진과 겹치는 곳만 옮긴다. 입력 크기 S로 넓이 평균(OpenCV `INTER_AREA`) 줄이기를 하고, RGB를 255로 나눈 뒤 평균 (0.485, 0.456, 0.406) · 표준편차 (0.229, 0.224, 0.225)로 정규화한 [1, 3, S, S] 32비트 실수다.
@@ -236,10 +236,11 @@ function fillPolygon(ixy, width, height, hline) {
 | `measure` `area.share` · `minCells` | 0.5 · 6 | 영역 칸 몫 · 잴 최소 칸 | GAUGE_MEASURE |
 | `measure` `white.frames` · `share` · `clip` | 15 · 0.25 · 250 | 흰자 사진 장수 · 밝은 쪽 몫 · 빼는 밝기 | GAUGE_MEASURE |
 | `measure` `methods.darkMakeups` · `leastPaintMin` | brow, eyeliner · 0.02 | 자리마다 비율로 맞출 화장 · 최소 바른 양 | GAUGE_COLOR_MATCHING |
+| `measure` `methods.color.degree` | chroma | 흰자로는 색만 맞추고 밝기 배수는 1 | DEMO_AI_CHECK |
 | `measure` `bar.atReference` · `max` (`substitute` `bar`도 같음) | 50 · 100 | 위치선 · 막대 끝 | GAUGE_MEASURE |
 | `measure` `color.hueMinChroma` · `hueSameDegrees` · `chromaSame` | 2.0 · 2.9 · 1.6 | 색 계열을 낼 최소 a · b 길이 · 「비슷」 범위 | GAUGE_MEASURE |
 | `measure` `frames` · `stability` `window` | 200ms · 1000ms | 재는 간격 · 모으는 시간(5장) | GAUGE_MEASURE |
-| `stability` `frame.yawMax` · `rollMax` · `pitchMax` | 0.2 · 0.15 · 0.35 | 사진 거르기 고개(rad) | GAUGE_UNMEASURABLE_SMOOTHING |
+| `stability` `frame.yawMax` · `rollMax` · `pitchMax` | 0.25 · 0.15 · 0.35 | 사진 거르기 고개(rad). 좌우는 등록 정면(0.2)보다 넓다 | GAUGE_UNMEASURABLE_SMOOTHING · DEMO_AI_CHECK |
 | `stability` `frame.faceWidthMin` · `brightness` | 0.4 · 100~215 | 얼굴 폭 비율 · 얼굴 밝기 | GAUGE_UNMEASURABLE_SMOOTHING |
 | `stability` `frame.driftMax` · `eyesOpenMin` · `areaCoverMax` | 6 · 0.25 · 0.2 | 흔들림 ΔE2000 · 눈 뜬 정도 · 영역 가린 몫 | GAUGE_UNMEASURABLE_SMOOTHING |
 | `stability` `weakTargetMin` | 2.0 | 숨길 작은 레퍼런스 효과(ΔE2000) | GAUGE_UNMEASURABLE_SMOOTHING |
