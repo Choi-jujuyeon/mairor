@@ -2,9 +2,10 @@ import { readFileSync } from "node:fs";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { resolveStep } from "./area";
+import { resolveStep } from "@/vision/guide/area";
+import { checkGuideArea } from "@/vision/guide/guide-overlay";
+
 import { toGuideArea, toGuideModel } from "./guide-model";
-import { checkGuideArea } from "./guide-overlay";
 
 const GUIDE_ID = "a0000000-0000-4000-8000-000000000001";
 const meshFile = (name: string) =>

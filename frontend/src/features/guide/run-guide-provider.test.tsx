@@ -4,12 +4,12 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import TutorialGuidePage from "@/app/(live)/(camera)/tutorial/guide/page";
+import { useGuide } from "@/domain/guide-run/use-guide";
 import { SessionProvider, useSession } from "@/domain/session/session-provider";
 import { api, ApiError } from "@/lib/api";
 import { clearFacePhoto, facePhoto, saveFacePhoto } from "@/vision/face/registered-photo";
 
 import { RunGuideProvider } from "./run-guide-provider";
-import { useGuide } from "./use-guide";
 
 const nav = vi.hoisted(() => ({
   path: "/loading",
@@ -22,7 +22,7 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(nav.search),
   useRouter: () => nav.router,
 }));
-vi.mock("./guide-api", () => ({ fetchGuide: fetch }));
+vi.mock("@/domain/guide/guide-api", () => ({ fetchGuide: fetch }));
 vi.mock("@/vision/face", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/vision/face")>()),
   useHiddenVideo: () => {},

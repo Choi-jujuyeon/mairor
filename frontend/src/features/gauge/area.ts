@@ -1,5 +1,5 @@
-import type { AreaGuideSet } from "@/features/guide";
 import type { MeshAnchor } from "@/vision/face";
+import type { AreaGuideSet } from "@/vision/guide";
 import type { FaceMesh } from "@/vision/overlay";
 
 import { GRID, MEASURED } from "./spec";

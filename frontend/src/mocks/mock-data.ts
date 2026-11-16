@@ -3,7 +3,7 @@
 import type { PouchCat, PouchItem } from "@/domain/pouch";
 import type { GuideStepInfo, RefProduct, RefState } from "@/domain/session";
 import type { Chapter, VideoItem, VideoState } from "@/domain/video";
-import type { Makeup } from "@/features/guide";
+import type { Makeup } from "@/vision/guide";
 
 import { MOCK_GUIDE_STEPS, type MockGuideStep } from "./mock-guide";
 

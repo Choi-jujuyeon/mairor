@@ -1,6 +1,6 @@
 // 고른 제품(같은 제품 · 대체 제품 · 제품 없음)에 따라 게이지와 색감을 보일지 정한다.
 // 값은 AI(Python)와 같이 쓰도록 shared/gauge/substitute.v1.json에 둔다.
-import type { GaugeReference } from "@/features/guide";
+import type { GaugeReference } from "@/vision/guide";
 
 import { deltaE2000 } from "./color";
 import { labOf, linearOfHex, linearOfLab, measure, type Measure, type SideInput } from "./measure";

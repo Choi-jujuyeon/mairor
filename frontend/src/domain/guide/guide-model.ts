@@ -1,6 +1,7 @@
+import type { AreaSubStep, GuideArea, Makeup } from "@/vision/guide/types";
+
 import { gaugeOf } from "./gauge";
 import type { GuideActionDto } from "./guide-api";
-import type { AreaSubStep, GuideArea, Makeup } from "./types";
 
 /** 화장 종류의 한국어 이름. 부위 이름(partLabel)이 비었을 때 쓴다 */
 export const MAKEUP_LABEL: Record<Makeup, string> = {

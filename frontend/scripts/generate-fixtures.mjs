@@ -14,7 +14,7 @@ if (major < 22 || (major === 22 && minor < 18)) {
 const { crc32, deflateSync } = await import("node:zlib");
 const { REGIONS } = await import("../src/vision/face/regions.ts");
 const { anchorTools, buildDefaultGuideSet, eyelinerPaths } =
-  await import("../src/features/guide/default-guides.ts");
+  await import("../src/vision/guide/default-guides.ts");
 // 추적기와 같은 판정 기준을 그대로 쓴다. 값을 바꾸면 픽스처를 다시 생성한다.
 const { MIN_IN_FRAME_RATIO } = await import("../src/vision/face/visibility.ts");
 const {

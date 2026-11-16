@@ -1,5 +1,5 @@
 import type { GuideStepInfo } from "@/domain/session";
-import type { AreaSubStep, TemplateId } from "@/features/guide";
+import type { AreaSubStep, TemplateId } from "@/vision/guide";
 
 /** 코·콧·노즈가 든 단계 이름. 코렉터·코랄은 코가 아니다. AI가 쉐딩 단계를 코로 고르는 규칙과 같다 */
 const NOSE = /콧|코(?!렉터|랄)|노즈/;

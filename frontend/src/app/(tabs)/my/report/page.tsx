@@ -5,8 +5,8 @@ import { useEffect, useState, type ReactElement } from "react";
 
 import { IconButton } from "@/components/ui/icon-button";
 import { Modal } from "@/components/ui/modal";
+import { groupSteps } from "@/domain/guide";
 import { useSession } from "@/domain/session";
-import { groupSteps } from "@/features/guide";
 import {
   captureTiles,
   deleteReport,

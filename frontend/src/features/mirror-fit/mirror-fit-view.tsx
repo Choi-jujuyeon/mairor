@@ -3,7 +3,6 @@
 import { useRef, useState, type PointerEvent } from "react";
 
 import { PillButton } from "@/components/ui/pill-button";
-import { GuideOverlay } from "@/features/guide";
 import { CameraErrorNote } from "@/features/live";
 import {
   eyeDistanceMm,
@@ -23,6 +22,7 @@ import {
   type MirrorFit,
   type MirrorScreen,
 } from "@/vision/face";
+import { GuideOverlay } from "@/vision/guide";
 
 type Px = { x: number; y: number };
 type Eyes = [Px, Px];

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { GaugeReference } from "@/features/guide";
+import type { GaugeReference } from "@/vision/guide";
 
 import {
   anchorGain,

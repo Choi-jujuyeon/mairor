@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import type { AreaSubStep, GaugeReference } from "@/vision/guide/types";
+
 import { gaugeOf, stepGauge } from "./gauge";
-import type { AreaSubStep, GaugeReference } from "./types";
 
 const lip: GaugeReference = {
   color: { hex: "#D77F7E", lab: [62.62, 33.87, 15.3] },

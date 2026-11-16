@@ -3,7 +3,25 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
+import { GuideStatus } from "@/components/guide-status";
 import { PillButton } from "@/components/ui/pill-button";
+import {
+  categoryOfPart,
+  groupIndexOf,
+  groupSteps,
+  stepGauge,
+  toGuideArea,
+  type GuideModel,
+  type MatchCategory,
+} from "@/domain/guide";
+import { useGuide } from "@/domain/guide-run";
+import {
+  abandonExecution,
+  deleteFaceRegistration,
+  getExecution,
+  uploadStepPhoto,
+  useRunQuery as useQuery,
+} from "@/domain/guide-run";
 import {
   matchFor,
   runHref,
@@ -24,39 +42,12 @@ import {
   type GaugeLabel,
   type SelectedProduct,
 } from "@/features/gauge";
-import {
-  categoryOfPart,
-  checkGuideArea,
-  groupIndexOf,
-  groupSteps,
-  TutorialViewport,
-  loadDefaultGuideSet,
-  resolveStep,
-  stepGauge,
-  toGuideArea,
-  useBrowFit,
-  useGuide,
-  useGuideTrackingIssue,
-  useTutorialCrop,
-  type GuideArea,
-  type GuideModel,
-  type GuideSet,
-  type Makeup,
-  type MatchCategory,
-} from "@/features/guide";
-import {
-  abandonExecution,
-  deleteFaceRegistration,
-  getExecution,
-  uploadStepPhoto,
-  useRunQuery as useQuery,
-} from "@/features/guide";
+import { TutorialViewport, useTutorialCrop } from "@/features/guide";
 import { LiveNote, parseAlert, RoundBack, useLiveState } from "@/features/live";
 import {
   ActCard,
   DensityMeter,
   ExitModal,
-  GuideStatus,
   PrepCard,
   ProductChip,
   templateOf,
@@ -71,6 +62,16 @@ import { useTimeout } from "@/lib/hooks/use-timeout";
 import { isMirror, subscribeMirror } from "@/lib/mirror";
 import { cn } from "@/lib/utils";
 import { type RegionName } from "@/vision/face";
+import {
+  checkGuideArea,
+  loadDefaultGuideSet,
+  resolveStep,
+  useBrowFit,
+  useGuideTrackingIssue,
+  type GuideArea,
+  type GuideSet,
+  type Makeup,
+} from "@/vision/guide";
 
 /** 튜토리얼 한 단계에 필요한 실제 가이드 조회 응답 */
 interface TutorialStep {

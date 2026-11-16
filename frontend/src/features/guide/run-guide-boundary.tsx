@@ -3,12 +3,11 @@
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { GuideStatus } from "@/components/guide-status";
+import { deleteFaceRegistration } from "@/domain/guide-run/execution-api";
+import { useGuide } from "@/domain/guide-run/use-guide";
 import { faceReady, isRunPath, useSession, type RunRouteAction } from "@/domain/session";
-import { GuideStatus } from "@/features/tutorial";
 import { facePhoto } from "@/vision/face";
-
-import { deleteFaceRegistration } from "./execution-api";
-import { useGuide } from "./use-guide";
 
 /** 실행 화면 본문보다 먼저 진입·조회·인증을 검사한다 */
 export function RunGuideBoundary({

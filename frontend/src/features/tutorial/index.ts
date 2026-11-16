@@ -1,6 +1,5 @@
 export { DensityMeter, GAUGE_REFERENCE } from "./density-meter";
 export { ExitModal } from "./exit-modal";
-export { GuideStatus } from "./guide-status";
 export { HowItWorksSlide } from "./how-it-works";
 export { ProductChip } from "./product-chip";
 export { ActCard, PrepCard, type StepProduct } from "./step-cards";

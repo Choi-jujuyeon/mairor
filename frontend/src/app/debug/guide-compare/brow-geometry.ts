@@ -1,5 +1,5 @@
-import type { GuideStep } from "@/features/guide";
 import type { FaceFrame, MeshAnchor, Point } from "@/vision/face";
+import type { GuideStep } from "@/vision/guide";
 import type { FaceMesh } from "@/vision/overlay";
 
 export type FaceCrop = { x: number; y: number; size: number };

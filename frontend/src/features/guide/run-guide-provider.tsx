@@ -13,15 +13,15 @@ import {
   type ReactNode,
 } from "react";
 
+import { GuideStatus } from "@/components/guide-status";
+import { fetchGuide } from "@/domain/guide/guide-api";
+import { deleteFaceRegistration } from "@/domain/guide-run/execution-api";
+import { GuideStore, LOADING } from "@/domain/guide-run/guide-store";
+import { RunGuideContext } from "@/domain/guide-run/use-guide";
 import { faceReady, isRunPath, runHref, runRouteAction, useSession } from "@/domain/session";
-import { GuideStatus } from "@/features/tutorial";
 import { facePhoto } from "@/vision/face";
 
-import { deleteFaceRegistration } from "./execution-api";
-import { fetchGuide } from "./guide-api";
-import { GuideStore, LOADING } from "./guide-store";
 import { RunGuideBoundary } from "./run-guide-boundary";
-import { RunGuideContext } from "./use-guide";
 
 interface Route {
   path: string;

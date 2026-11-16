@@ -1,6 +1,5 @@
 import { api } from "@/lib/api";
-
-import type { AreaSubStep } from "./types";
+import type { AreaSubStep } from "@/vision/guide/types";
 
 /** 단계 안의 동작 하나와 그 팁·주의 */
 export interface GuideActionDto {

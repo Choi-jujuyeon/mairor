@@ -1,5 +1,6 @@
+import type { Makeup } from "@/vision/guide/types";
+
 import type { MatchCategory } from "./guide-model";
-import type { Makeup } from "./types";
 
 /** 화장 종류 → 매칭 카테고리. 서버가 matchCategory를 정하는 규칙과 같고, 기타는 카테고리가 없다 */
 export const MAKEUP_CATEGORY: Record<Makeup, MatchCategory | null> = {

@@ -3,10 +3,10 @@ import { act, useLayoutEffect, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { GuideModel, GuideStepModel } from "@/domain/guide";
+import { RunGuideContext } from "@/domain/guide-run/use-guide";
 import type { PouchItem } from "@/domain/pouch";
 import { SessionProvider, useSession } from "@/domain/session/session-provider";
-import type { GuideModel, GuideStepModel } from "@/features/guide";
-import { RunGuideContext } from "@/features/guide/use-guide";
 import { api, ApiError } from "@/lib/api";
 import { saveFacePhoto } from "@/vision/face";
 
