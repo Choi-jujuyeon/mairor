@@ -101,8 +101,7 @@ public class UserSessionService {
    *
    * <p>세션마다 지우기 <b>전에</b> 종료 훅({@link SessionEndHook})을 호출한다. 훅이 실패한 세션은 지우지 않는다.
    *
-   * <p><b>원자적이지 않다.</b> 세션은 하나씩 지우고, Spring Session JDBC 는 삭제마다 별도 트랜잭션을 쓰므로 {@code @Transactional}
-   * 로 묶어도 되돌려지지 않는다. 도중에 정리하지 못한 세션(훅 또는 삭제 실패)이 있으면 나머지는 끝까지 시도하고, 현재 세션은 지우지 않은 채 첫 번째 실패를
+   * <p><b>원자적이지 않다.</b> 세션은 하나씩 지운다. 도중에 정리하지 못한 세션(훅 또는 삭제 실패)이 있으면 나머지는 끝까지 시도하고, 현재 세션은 지우지 않은 채 첫 번째 실패를
    * 던진다(나머지 실패는 suppressed 로 붙는다). 현재 기기가 살아 있으므로 같은 요청을 다시 보내 마무리할 수 있다. 이미 끝난 세션은 다시 조회되지 않아 훅이
    * 다시 호출되지 않는다.
    *
@@ -147,6 +146,33 @@ public class UserSessionService {
   /** 현재 세션이 없는 호출(예: 비밀번호 재설정)을 위한 형태. 이 회원의 모든 세션을 지운다. */
   public int revokeAll(UUID userId) {
     return revokeAll(userId, null);
+  }
+
+  /** Ends every existing login before a new account session is established. */
+  public int replaceForNewLogin(UUID userId) {
+    int deleted = 0;
+    RuntimeException failure = null;
+    for (Session session : sessions.findByPrincipalName(userId.toString()).values()) {
+      if (session.isExpired()) {
+        continue;
+      }
+      try {
+        sessionEnd.bestEffort(
+            new SessionEnd(userId.toString(), session.getId(), SessionEndReason.REPLACED_BY_LOGIN));
+        sessions.deleteById(session.getId());
+        deleted++;
+      } catch (RuntimeException e) {
+        if (failure == null) {
+          failure = e;
+        } else {
+          failure.addSuppressed(e);
+        }
+      }
+    }
+    if (failure != null) {
+      throw failure;
+    }
+    return deleted;
   }
 
   private void endForAll(UUID userId, String sessionId) {

@@ -9,6 +9,7 @@ import com.mairor.backend.users.entity.User;
 import com.mairor.backend.users.support.AuthenticatedUser;
 import com.mairor.backend.users.support.CurrentSessionEnder;
 import com.mairor.backend.users.support.DeviceSummary;
+import com.mairor.backend.users.support.RedisAccountSessionLock;
 import com.mairor.backend.users.support.UserSessionAttributes;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -30,8 +31,7 @@ import org.springframework.security.web.csrf.DeferredCsrfToken;
 import org.springframework.stereotype.Component;
 
 /**
- * 인증이 끝난 회원의 로그인 세션을 만든다. 자체 로그인과 Google 로그인이 같이 쓴다. 자격 증명을 확인하는 일({@link UserLoginService})과 HTTP
- * 세션을 발급하는 일을 나눠서, 로그인 방식이 늘어도 세션 규칙(세션 고정 방지, 로그인 시각·기기 기록, CSRF 토큰 교체)은 한곳에만 있다.
+ * 자체 로그인과 Google 로그인이 함께 쓰는 세션 발급기다. 자격 증명 검증과 세션 발급을 나누고, 계정당 한 세션 제한을 포함한 로그인 세션 규칙을 한곳에서 처리한다.
  *
  * <p>CSRF 저장소와 핸들러는 보안 설정({@code SecurityConfig})의 빈을 쓴다. CSRF 필터가 검증하는 것과 같은 방식으로 토큰을 발급해야 필터가
  * 통과시킨다.
@@ -43,6 +43,8 @@ public class SessionEstablisher {
   private final CsrfTokenRepository csrfTokenRepository;
   private final CsrfTokenRequestHandler csrfTokenRequestHandler;
   private final SessionEndNotifier sessionEnd;
+  private final UserSessionService userSessionService;
+  private final RedisAccountSessionLock accountSessionLock;
   private final Clock clock;
 
   public SessionEstablisher(
@@ -50,20 +52,24 @@ public class SessionEstablisher {
       CsrfTokenRepository csrfTokenRepository,
       CsrfTokenRequestHandler csrfTokenRequestHandler,
       SessionEndNotifier sessionEnd,
+      UserSessionService userSessionService,
+      RedisAccountSessionLock accountSessionLock,
       Clock clock) {
     this.securityContextRepository = securityContextRepository;
     this.csrfTokenRepository = csrfTokenRepository;
     this.csrfTokenRequestHandler = csrfTokenRequestHandler;
     this.sessionEnd = sessionEnd;
+    this.userSessionService = userSessionService;
+    this.accountSessionLock = accountSessionLock;
     this.clock = clock;
   }
 
   /**
-   * 인증된 세션을 만들고 응답에 줄 CSRF 토큰을 돌려준다.
+   * 계정의 기존 로그인 세션을 정리하고, 새 세션과 응답에 줄 CSRF 토큰을 만든다.
    *
    * <ol>
-   *   <li>이미 인증된 세션이면 폐기하고 새 세션을 만든다(다른 계정으로 전환할 때 이전 계정의 속성이 넘어오지 않게). 익명 세션이면 세션 ID 만 바꾼다(세션 고정
-   *       방지).
+   *   <li>로그인 대상 계정의 Redis 잠금을 잡고 기존 로그인 세션을 정리한다.
+   *   <li>이미 인증된 세션이면 폐기하고 새 세션을 만든다(다른 계정으로 전환할 때 이전 계정의 속성이 넘어오지 않게). 익명 세션이면 세션 ID 만 바꾼다(세션 고정 방지).
    *   <li>새 {@code SecurityContext} 를 만들어 저장한다. 기존 컨텍스트를 고쳐 쓰지 않는다.
    *   <li>로그인 시각·기기 식별자·기기 요약을 세션에 기록한다.
    *   <li>CSRF 토큰을 교체하고, 교체된 요청 속성의 토큰을 돌려준다.
@@ -79,17 +85,21 @@ public class SessionEstablisher {
    * 있다.
    */
   public String establish(User user, HttpServletRequest request, HttpServletResponse response) {
-    try {
-      return build(user, request, response);
-    } catch (RuntimeException e) {
-      abandon(request, e);
-      throw e;
-    }
+    return accountSessionLock.withLock(
+        user.getId(),
+        () -> {
+          try {
+            startFreshSession(request);
+            userSessionService.replaceForNewLogin(user.getId());
+            return build(user, request, response);
+          } catch (RuntimeException e) {
+            abandon(request, e);
+            throw e;
+          }
+        });
   }
 
   private String build(User user, HttpServletRequest request, HttpServletResponse response) {
-    startFreshSession(request);
-
     AuthenticatedUser principal = new AuthenticatedUser(user.getId(), user.getEmail());
     Authentication authentication =
         UsernamePasswordAuthenticationToken.authenticated(
