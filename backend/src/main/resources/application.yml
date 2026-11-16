@@ -132,6 +132,7 @@ app:
     max-attempts: 5
     token-ttl: 30m
   password-reset:
+    lock-store: ${PASSWORD_RESET_LOCK_STORE:memory}
     # 비밀번호 재설정. 가입 이메일 인증(app.email-verification)과 저장소·인증번호가 섞이지 않고, 인증번호 해시 비밀키는 같은 것을 쓴다
     code-ttl: 10m
     resend-cooldown: 60s
@@ -168,10 +169,11 @@ app:
       # 정리에 실패한(훅 또는 삭제 실패) 세션을 다시 시도하기까지 기다리는 시간
       retry-delay: ${SESSION_SWEEP_RETRY_DELAY:5m}
   login:
+    attempt-store: ${LOGIN_ATTEMPT_STORE:memory}
     # 이메일 하나에서 확정 실패가 이 횟수에 닿으면 lock-duration 동안 잠근다. 진행 중인 시도도 이 수에 포함된다 (5회로 올릴 예정)
     max-failures: ${LOGIN_MAX_FAILURES:3}
     lock-duration: ${LOGIN_LOCK_DURATION:30s}
-    # 마지막 시도 후 실패 횟수를 기억하는 시간, 기억하는 이메일 상태의 최대 개수 (인메모리라 상한을 둔다)
+    # 마지막 시도 후 실패 횟수를 기억하는 시간, 기억하는 이메일 상태의 최대 개수
     attempt-ttl: ${LOGIN_ATTEMPT_TTL:15m}
     max-entries: ${LOGIN_MAX_ENTRIES:10000}
     # 서버 전체에서 동시에 계산하는 로그인 BCrypt 수. 넘으면 기다리지 않고 429 로 거절한다 (서버 코어 수에 맞춰 조정)

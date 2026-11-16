@@ -5,3 +5,8 @@ spring:
     data:
       redis:
         repository-type: default
+app:
+  login:
+    attempt-store: memory
+  password-reset:
+    lock-store: memory
