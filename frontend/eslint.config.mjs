@@ -3,6 +3,24 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import prettier from "eslint-config-prettier/flat";
 
+/**
+ * 폴더 계층 규칙: app → features → domain → vision · lib · components.
+ * 아래 계층은 위 계층을 가져오지 않는다. 테스트 파일에도 같은 규칙을 적용한다.
+ */
+const forbid = (...layers) => ({
+  rules: {
+    "no-restricted-imports": [
+      "error",
+      {
+        patterns: layers.map((layer) => ({
+          group: [`@/${layer}`, `@/${layer}/**`],
+          message: `이 폴더는 @/${layer}를 가져올 수 없다. 의존은 app → features → domain → vision·lib 한 방향이다.`,
+        })),
+      },
+    ],
+  },
+});
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -21,6 +39,19 @@ const eslintConfig = defineConfig([
         },
       ],
     },
+  },
+  { files: ["src/vision/**"], ...forbid("domain", "features", "app", "mocks") },
+  { files: ["src/domain/**"], ...forbid("features", "app", "components", "mocks") },
+  { files: ["src/features/**"], ...forbid("app") },
+  { files: ["src/lib/**"], ...forbid("vision", "domain", "features", "app", "components") },
+  { files: ["src/components/**"], ...forbid("features", "app") },
+  {
+    // page가 키 · 주소를 읽어 화면을 고르는 통합 동작을 검증하는 테스트는 page를 직접 올린다
+    files: [
+      "src/features/loading/loading-preparation.test.tsx",
+      "src/features/guide/run-guide-provider.test.tsx",
+    ],
+    rules: { "no-restricted-imports": "off" },
   },
   // Override default ignores of eslint-config-next.
   globalIgnores([
