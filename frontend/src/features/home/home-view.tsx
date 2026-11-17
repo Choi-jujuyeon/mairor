@@ -31,6 +31,11 @@ const MONTHS = [
 
 const TOUR: TourStep[] = [
   {
+    target: "home-mirror",
+    title: "미러필름 모드",
+    body: "하프미러 필름을 붙인 화면에서 켜요.\n화면이 검게 바뀌고, 카메라 영상 대신 거울에 비친 내 얼굴 위에 가이드를 그려요.\n처음 켜면 거울 맞추기로 눈 위치부터 맞춰요.",
+  },
+  {
     target: "home-new",
     title: "새 메이크업 시작",
     body: "따라 하고 싶은 메이크업 영상을 YouTube에서 찾아요.\n영상을 분석해 내 얼굴에 맞춘 단계별 가이드를 만들어 드려요.",
