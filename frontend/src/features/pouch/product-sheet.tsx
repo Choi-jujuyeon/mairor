@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronDown, Pencil, Search } from "lucide-react";
+import { ChevronDown, Pencil, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
@@ -45,6 +45,7 @@ import {
 import { cn } from "@/lib/utils";
 
 import { Illustration } from "./illustration";
+import { ShadeOption } from "./shade-option";
 
 function Label({ children }: { children: React.ReactNode }) {
   return <span className="text-[15px] font-bold text-mute">{children}</span>;
@@ -507,55 +508,26 @@ export function ProductSheet({
                         </span>
                       )}
                       {product &&
-                        shades.map((s) => {
-                          const on = f.shadeId === s.shadeId;
-                          const hex = shadeHex(s);
-                          return (
-                            <button
-                              key={s.shadeId}
-                              type="button"
-                              onClick={() => {
-                                setF((p) => ({
-                                  ...p,
-                                  shade: s.name,
-                                  color: hex,
-                                  productId: product.productId,
-                                  shadeId: s.shadeId,
-                                }));
-                                setFail(null);
-                                setShKey(null);
-                                setCustom(false);
-                              }}
-                              className={cn(
-                                "flex min-h-[60px] items-center gap-3.5 pr-[18px] pl-4 text-left hover:bg-ice-pale",
-                                on && "bg-ice-pale",
-                              )}
-                            >
-                              <span
-                                className="size-8 shrink-0 rounded-full"
-                                style={{
-                                  background: hex ?? "var(--color-cream)",
-                                  boxShadow: "inset 0 0 0 1px rgba(0,0,0,.15)",
-                                }}
-                              />
-                              <span
-                                className={cn(
-                                  "min-w-0 flex-1 text-[19px] text-ink",
-                                  on ? "font-bold" : "font-semibold",
-                                )}
-                              >
-                                {s.name}
-                              </span>
-                              {on && (
-                                <Check
-                                  className="size-[22px] text-navy"
-                                  strokeWidth={2.6}
-                                  aria-hidden
-                                />
-                              )}
-                            </button>
-                          );
-                        })}
+                        shades.map((s) => (
+                          <ShadeOption
+                            key={s.shadeId}
+                            name={s.name}
+                            hex={shadeHex(s)}
+                            selected={f.shadeId === s.shadeId}
+                            onPick={() => {
+                              setF((p) => ({
+                                ...p,
+                                shade: s.name,
+                                color: shadeHex(s),
+                                productId: product.productId,
+                                shadeId: s.shadeId,
+                              }));
+                              setFail(null);
+                              setShKey(null);
+                              setCustom(false);
+                            }}
+                          />
+                        ))}
                       <button
                         type="button"
                         onClick={toCustom}

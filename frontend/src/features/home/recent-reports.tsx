@@ -1,33 +1,8 @@
-/* eslint-disable @next/next/no-img-element -- 정적 내보내기 */
 import Link from "next/link";
 import type { ReactNode } from "react";
 
 import type { ReportSummary } from "@/domain/session";
-
-function ReportCard({ r }: { r: ReportSummary }) {
-  return (
-    <Link
-      href={`/my/report?id=${r.id}`}
-      className="flex min-w-0 flex-col gap-2.5 rounded-[22px] border border-line bg-white px-2.5 pt-2.5 pb-3.5 hover:border-navy"
-    >
-      <span className="relative h-[110px] w-full shrink-0 overflow-hidden rounded-[14px]">
-        {r.photoUrl ? (
-          <img src={r.photoUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
-        ) : (
-          <div className="absolute inset-0 flex items-center justify-center bg-cream text-[14px] font-bold text-mute">
-            사진 없음
-          </div>
-        )}
-      </span>
-      <span className="flex min-w-0 flex-col gap-1 px-1.5">
-        <span className="truncate font-display text-[20px] leading-[1.3] text-ink">{r.title}</span>
-        <span className="text-[16px] text-mute">
-          {r.date} · {r.steps}단계
-        </span>
-      </span>
-    </Link>
-  );
-}
+import { ReportCard } from "@/features/report";
 
 /** 홈 아래쪽 최근 리포트 3개. 받는 중·실패는 note로 알리고, 없으면 시작을 권한다 */
 export function RecentReports({
@@ -63,7 +38,7 @@ export function RecentReports({
       ) : (
         <div className="grid grid-cols-3 gap-3">
           {reports.slice(0, 3).map((r) => (
-            <ReportCard key={r.id} r={r} />
+            <ReportCard key={r.id} report={r} variant="compact" />
           ))}
         </div>
       )}
