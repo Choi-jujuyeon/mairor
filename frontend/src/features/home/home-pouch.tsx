@@ -9,7 +9,7 @@ import type { PouchSync } from "@/domain/session";
 import { EXAMPLE_POUCH, PouchBoard } from "@/features/pouch";
 
 /**
- * 홈의 파우치 보드. 서버 목록을 받는 중·실패·빈 상태를 보드 위에 안내한다.
+ * 홈의 파우치 보드. 서버 목록을 받는 중·실패는 머리말로 알리고, 비었으면 예시 스티커를 흐리게 보여 준다.
  * 위 카드가 많아도 스티커가 머리말과 겹치지 않는 높이(260px)는 남기고, 모자라면 홈이 스크롤된다
  */
 export function HomePouch({
@@ -65,23 +65,6 @@ export function HomePouch({
             제품 추가
           </Link>
         </div>
-        {pouch.length === 0 && !hidden && !shown && (
-          <div className="absolute inset-0 z-[1] flex flex-col items-center justify-center gap-3.5 px-10 pt-[90px] pb-6 text-center">
-            <span className="font-display text-[24px] leading-[1.35] text-ink">
-              파우치가 비어 있어요
-            </span>
-            <span className="max-w-[420px] text-[17px] leading-[1.5] text-pretty text-mute">
-              가진 제품을 담아 두면 영상 속 제품과 비교해 바로 쓸 수 있는 것과 대체할 수 있는 것을
-              알려 드려요.
-            </span>
-            <Link
-              href="/my/pouch?add=1"
-              className="flex h-12 items-center gap-2 rounded-full bg-ice px-[22px] text-[17px] font-semibold text-ink"
-            >
-              <Plus className="size-4" strokeWidth={2} aria-hidden />첫 제품 담기
-            </Link>
-          </div>
-        )}
       </PouchBoard>
     </div>
   );
