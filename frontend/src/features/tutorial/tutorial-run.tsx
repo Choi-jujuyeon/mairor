@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { pickOf } from "@/domain/check";
+import { needsMore } from "@/domain/gauge";
 import { groupIndexOf, groupSteps, productStepKey } from "@/domain/guide";
 import {
   abandonExecution,
@@ -38,6 +39,7 @@ import {
 } from "@/vision/guide";
 
 import { ExitModal } from "./exit-modal";
+import { LackMoreModal, TooDarkModal } from "./gauge-notice-modals";
 import { ProductChip } from "./product-chip";
 import { SelfiePreview } from "./selfie-preview";
 import { StepActions } from "./step-actions";
@@ -64,6 +66,7 @@ import { useGaugeDebug } from "./use-gauge-debug";
 import { useStepBaseline } from "./use-step-baseline";
 import { LABEL_COLOR, LABEL_TEXT, useStepGaugeRule } from "./use-step-gauge-rule";
 import { useStepShot } from "./use-step-shot";
+import { useTooDarkNotice } from "./use-too-dark-notice";
 
 /**
  * 상단 바는 연속한 같은 제품 단계를 한 칸으로 묶고, 묶음의 마지막 단계를 넘길 때 확인 창 없이 사진을 한 장 남긴다.
@@ -263,6 +266,12 @@ export function TutorialRun({ steps, area }: { steps: TutorialStep[]; area: Guid
     // eslint-disable-next-line react-hooks/set-state-in-effect -- 기준이 없는 기존 실행을 준비 카드로 복구한다
     if (ready && showGauge && display?.reason === "noBaseline") setReady(false);
   }, [ready, showGauge, display?.reason]);
+  // 너무 진하면 멈추고 확인시키고, 단계를 넘길 때 연하면 더 바를지 묻는다. 둘 다 단계마다 새로 시작한다
+  const stepKey = `${run.id}:${step}`;
+  const gaugeReading = gaugeActive && visibleGauge && reason !== "far";
+  const tooDark = useTooDarkNotice({ display, enabled: gaugeReading, stepKey });
+  const [lackKey, setLackKey] = useState<string | null>(null);
+  const lackAsked = useRef(new Set<string>());
   const gaugeLabel = display?.label ?? null;
   const meterBlocked = paused || reason === "far" || display?.bar == null;
   const meterColor = !gaugeLabel ? "#20DFFF" : LABEL_COLOR[gaugeLabel];
@@ -351,6 +360,12 @@ export function TutorialRun({ steps, area }: { steps: TutorialStep[]; area: Guid
   const next = () => {
     if (finalCountdown.cancel()) return;
     if (shot.shooting || shot.saving || paused) return;
+    // 레퍼런스보다 연하면 넘기기 전에 한 번 묻는다. 사용자가 목록에서 여기서 끝내겠다고 한 때는 묻지 않는다
+    if (!finishing && gaugeReading && needsMore(display) && !lackAsked.current.has(stepKey)) {
+      lackAsked.current.add(stepKey);
+      setLackKey(stepKey);
+      return;
+    }
     if (!groupLast && !finishing) return enterNextInGroup();
     if (reloadRegions) {
       setDefaultsFailed(false);
@@ -559,6 +574,15 @@ export function TutorialRun({ steps, area }: { steps: TutorialStep[]; area: Guid
         onClose={() => setListOpen(false)}
       />
       <ExitModal open={exitAsk} onQuit={quit} onClose={() => setExitAsk(false)} />
+      <LackMoreModal
+        open={lackKey === stepKey}
+        onMore={() => setLackKey(null)}
+        onSkip={() => {
+          setLackKey(null);
+          next();
+        }}
+      />
+      <TooDarkModal open={tooDark.open} onConfirm={tooDark.confirm} />
     </main>
   );
 }
