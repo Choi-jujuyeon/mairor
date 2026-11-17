@@ -190,3 +190,18 @@ export function videoState(v: VideoItem | null): VideoState {
     ] ?? "new"
   );
 }
+
+/** 리포트가 없는 계정의 빈 화면에 흐리게 까는 예시 룩. 실제 기록으로 저장하지 않는다 */
+export const EXAMPLE_LOOKS = VIDEOS.slice(0, 3).map((v, i) => ({
+  id: `example-${i + 1}`,
+  title: v.title,
+  date: ["11월 12일", "11월 8일", "11월 3일"][i],
+  steps: [8, 6, 7][i],
+  // 예시 메이크업 사진 두 장을 번갈아 쓰고, 세 번째는 첫 사진의 입술·볼 부분을 확대해 보여 준다
+  photoUrl: [
+    "/images/report-example-1.jpg",
+    "/images/report-example-2.jpg",
+    "/images/report-example-1.jpg",
+  ][i],
+  photoClass: ["object-[50%_40%]", "object-[42%_35%]", "object-[50%_72%] scale-150"][i],
+}));

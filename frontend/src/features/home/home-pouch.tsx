@@ -18,6 +18,7 @@ export function HomePouch({
   waiting,
   hidden,
   compact,
+  example,
 }: {
   pouch: PouchItem[];
   sync: { status: PouchSync; retry: () => void };
@@ -25,11 +26,14 @@ export function HomePouch({
   hidden: boolean;
   /** 위 카드가 길어 보드가 낮아졌을 때 스티커를 숨겨 겹치지 않게 한다 */
   compact: boolean;
+  /** 파우치가 비었을 때 흐리게 보여 줄 예시 스티커. 누르면 제품 등록으로 간다 (파우치에 넣지 않는다) */
+  example?: PouchItem[];
 }) {
   const router = useRouter();
   const boardRef = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState(0);
   const hideStickers = compact && height > 0 && height < MIN_POUCH_STICKER_HEIGHT;
+  const shown = pouch.length === 0 && !hidden && example ? example : null;
 
   useEffect(() => {
     const board = boardRef.current;
@@ -44,12 +48,13 @@ export function HomePouch({
   }, []);
 
   return (
-    <div ref={boardRef} className="min-h-0 flex-1">
+    <div ref={boardRef} data-tour="home-pouch" className="min-h-0 flex-1">
       <PouchBoard
-        items={hideStickers ? [] : pouch}
+        items={hideStickers ? [] : (shown ?? pouch)}
+        dim={Boolean(shown)}
         scale={0.6}
         className="h-full"
-        onEdit={(p) => router.push(`/my/pouch?edit=${p.id}`)}
+        onEdit={(p) => router.push(shown ? "/my/pouch?add=1" : `/my/pouch?edit=${p.id}`)}
         stickerSize="lg"
       >
         <div className="absolute top-5 right-[22px] left-[22px] z-[2] flex items-start justify-between">
@@ -66,7 +71,9 @@ export function HomePouch({
               <span className="text-[16px] text-mute">파우치를 불러오고 있어요</span>
             ) : (
               <span className="text-[16px] text-mute">
-                내 파우치 · {pouch.length}개 · 탭해서 수정
+                {shown
+                  ? "예시 · 제품을 담으면 내 파우치로 바뀌어요"
+                  : `내 파우치 · ${pouch.length}개 · 탭해서 수정`}
               </span>
             )}
           </span>
@@ -78,7 +85,7 @@ export function HomePouch({
             제품 추가
           </Link>
         </div>
-        {pouch.length === 0 && !hidden && (
+        {pouch.length === 0 && !hidden && !shown && (
           <div className="absolute inset-0 z-[1] flex flex-col items-center justify-center gap-3.5 px-10 pt-[90px] pb-6 text-center">
             <span className="font-display text-[24px] leading-[1.35] text-ink">
               파우치가 비어 있어요

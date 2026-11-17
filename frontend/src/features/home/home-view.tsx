@@ -2,13 +2,15 @@
 
 import { useRouter } from "next/navigation";
 
-import { isGuideId, runHref, useRun } from "@/domain/session";
+import { CoachTour, type TourStep } from "@/components/coach-tour";
+import type { PouchItem } from "@/domain/pouch";
+import { isGuideId, runHref, useRun, useTour } from "@/domain/session";
 
 import { HomeHeader } from "./home-header";
 import { HomePouch } from "./home-pouch";
 import { AgainCard, FirstLookCard, NewLookCard, NoteCard } from "./look-cards";
 import { PendingGuideCard } from "./pending-guide-card";
-import { RecentReports } from "./recent-reports";
+import { RecentReports, type ExampleLook } from "./recent-reports";
 import { useHomeData } from "./use-home-data";
 
 const DAYS = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
@@ -27,12 +29,48 @@ const MONTHS = [
   "DECEMBER",
 ];
 
-/** 02 홈. 최근 리포트·다시 하기·파우치·검수 카드(로그인하면 API-VIDEO-007) */
-export function HomeView() {
+const TOUR: TourStep[] = [
+  {
+    target: "home-new",
+    title: "새 메이크업 시작",
+    body: "따라 하고 싶은 메이크업 영상을 YouTube에서 찾아요.\n영상을 분석해 내 얼굴에 맞춘 단계별 가이드를 만들어 드려요.",
+  },
+  {
+    target: "home-again",
+    title: "다시 따라 하기",
+    body: "완성한 룩은 여기에 남아요.\n분석을 기다리지 않고 같은 가이드로 바로 다시 따라 할 수 있어요.",
+  },
+  {
+    target: "home-pouch",
+    title: "내 파우치",
+    body: "가진 화장품을 담아 두면 영상 속 제품과 비교해 그대로 쓸 것과 대체할 것을 골라 드려요.",
+  },
+  {
+    target: "home-reports",
+    title: "리포트",
+    body: "끝까지 따라 하면 단계별 내 얼굴 사진과 사용한 제품이 리포트로 쌓여요.",
+  },
+  {
+    target: "tabs",
+    title: "하단 메뉴",
+    body: "오늘네컷 촬영, 튜토리얼, 파우치, 리포트로 언제든 바로 옮겨 갈 수 있어요.",
+  },
+];
+
+/**
+ * 02 홈. 최근 리포트·다시 하기·파우치·검수 카드(로그인하면 API-VIDEO-007)
+ * examples: 파우치·리포트가 없을 때 흐리게 보여 줄 예시. 화면(app)이 넘긴다
+ */
+export function HomeView({
+  examples,
+}: {
+  examples?: { pouch: PouchItem[]; looks: ExampleLook[] };
+}) {
   const router = useRouter();
   const { startRun } = useRun();
   const data = useHomeData();
   const { reports, reportsWaiting, reportsError, pg, ready } = data;
+  const tour = useTour("home", !data.pouchWaiting && !reportsWaiting);
   const d = new Date();
   const today = `${DAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}`;
   const last = reports[0];
@@ -93,10 +131,12 @@ export function HomeView() {
           waiting={data.pouchWaiting}
           hidden={data.pouchHidden}
           compact={Boolean(last)}
+          example={examples?.pouch}
         />
 
-        <RecentReports reports={reports} note={reportNote} />
+        <RecentReports reports={reports} note={reportNote} examples={examples?.looks} />
       </div>
+      {tour.show && <CoachTour steps={TOUR} onDone={tour.done} />}
     </main>
   );
 }
