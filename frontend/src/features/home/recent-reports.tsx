@@ -6,7 +6,7 @@ import { EXAMPLE_LOOKS, ReportCard } from "@/features/report";
 
 /* eslint-disable @next/next/no-img-element -- 정적 내보내기 */
 
-/** 홈 아래쪽 최근 리포트 3개. 받는 중·실패는 note로 알리고, 없으면 예시를 흐리게 보여 주거나 시작을 권한다 */
+/** 홈 아래쪽 최근 리포트 3개. 받는 중·실패는 note로 알리고, 없으면 예시를 흐리게 보여 준다 */
 export function RecentReports({
   reports,
   note,
@@ -59,15 +59,6 @@ export function RecentReports({
               </span>
             </div>
           ))}
-        </div>
-      ) : reports.length === 0 ? (
-        <div className="flex items-center justify-between gap-4 rounded-[22px] border border-line bg-white px-6 py-[22px]">
-          <span className="text-[17px] leading-[1.5] text-pretty text-mute">
-            아직 완료한 메이크업이 없어요. 영상을 골라 따라 해 보세요.
-          </span>
-          <Link href="/select" className="shrink-0 text-[17px] font-bold text-navy">
-            영상 고르기
-          </Link>
         </div>
       ) : (
         <div className="grid grid-cols-3 gap-3">
