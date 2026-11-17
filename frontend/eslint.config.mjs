@@ -4,8 +4,9 @@ import nextTs from "eslint-config-next/typescript";
 import prettier from "eslint-config-prettier/flat";
 
 /**
- * 폴더 계층 규칙: app → features → domain → vision · lib · components.
- * 아래 계층은 위 계층을 가져오지 않는다. 테스트 파일에도 같은 규칙을 적용한다.
+ * 핵심 계층은 app → features → domain → vision · lib 순서다.
+ * components는 공용 UI와 앱 지원 컴포넌트를 두는 별도 계층이며 app·features를 가져오지 않는다.
+ * 테스트 파일에도 같은 규칙을 적용한다.
  */
 const forbid = (...layers) => ({
   rules: {
@@ -13,7 +14,7 @@ const forbid = (...layers) => ({
       "error",
       {
         patterns: layers.flatMap((layer) => {
-          const message = `이 폴더는 ${layer}를 가져올 수 없다. 의존은 app → features → domain → vision·lib 한 방향이다.`;
+          const message = `이 폴더는 ${layer}를 가져올 수 없다. 핵심 의존은 app → features → domain → vision·lib 순서다.`;
           return [
             { group: [`@/${layer}`, `@/${layer}/**`], message },
             // 상대 경로로 돌아 가져오는 것도 막는다

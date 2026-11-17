@@ -150,9 +150,9 @@ public/
 | API 호출, 응답 모델, 계산 규칙, 여러 화면이 공유하는 상태 | `domain/`     |
 | 카메라·얼굴 추적·캔버스에 그리기 (브라우저 전용)          | `vision/`     |
 | 어느 도메인에도 속하지 않는 공통 유틸·훅                  | `lib/`        |
-| 도메인과 무관한 공통 화면 조각                            | `components/` |
+| 여러 화면·카메라 모듈이 공유하는 UI와 앱 지원 컴포넌트    | `components/` |
 
-**의존 방향**: `app → features → domain → vision · lib · components`. 아래 계층은 위 계층을 가져오지 않는다.
+**의존 방향**: 핵심 계층은 `app → features → domain → vision · lib` 순서다. `components`는 공용 UI와 앱 지원 컴포넌트를 두는 별도 계층으로, `domain`·`vision`을 사용할 수 있지만 `app`·`features`는 가져오지 않는다.
 
 - 이 방향은 eslint가 막는다 (`eslint.config.mjs`의 `no-restricted-imports`, 테스트 파일 포함. `@/` 별칭과 `../`로 돌아 가져오는 경로를 모두 막는다). 예외는 page를 직접 올려 통합 동작을 검증하는 테스트 두 개뿐이고 설정에 이름이 적혀 있다
 - 같은 계층의 폴더끼리 서로 가져오는 순환은 `src/architecture.test.ts`가 막는다(동적 import·`require`·`vi.mock` 계열과 상대 경로도 센다). 파일 단위 순환은 느려서 `npm run lint:cycles`로 따로 돌린다

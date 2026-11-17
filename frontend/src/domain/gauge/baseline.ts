@@ -17,7 +17,6 @@ export const qualityOf = (frame: FaceFrame): FrameQuality => ({
   eyes: eyesOpen(frame),
 });
 
-/** 좌우 고개·기울기·눈 뜸 조건. 얼굴 등록과 같은 각도다 */
 /** 고개가 정면인지. center가 있으면 그 사람의 위아래 정면도 함께 본다 */
 export const frontPose = (q: FrameQuality, center: number | null = null) =>
   Math.abs(q.yaw) <= FRAMES.frontMax &&
