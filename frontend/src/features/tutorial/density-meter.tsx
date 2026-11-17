@@ -12,7 +12,7 @@ export function gaugeVisualValue(value: number): number {
   return Math.round(eased * 100) / 100;
 }
 
-/** 연하게~진하게 게이지와 레퍼런스 위치선 */
+/** 연해요~진해요 게이지와 레퍼런스 위치선 */
 export function DensityMeter({
   value,
   color,
@@ -47,7 +47,7 @@ export function DensityMeter({
         <span className="flex items-center justify-center gap-1.5">목표</span>
       </div>
       <div className="grid grid-cols-[auto_1fr_auto] items-center gap-3">
-        <span>연하게</span>
+        <span>연해요</span>
         <div className="relative h-6 min-w-0">
           <div
             data-track
@@ -72,7 +72,7 @@ export function DensityMeter({
             <span className="sr-only">{current === null ? "측정 시작점" : "현재 위치"}</span>
           </span>
         </div>
-        <span>진하게</span>
+        <span>진해요</span>
       </div>
     </div>
   );

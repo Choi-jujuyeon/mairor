@@ -63,6 +63,7 @@ import {
 import { useFinalCountdown } from "./use-final-countdown";
 import { useFinalReview } from "./use-final-review";
 import { useGaugeDebug } from "./use-gauge-debug";
+import { useSmoothedGauge } from "./use-smoothed-gauge";
 import { useStepBaseline } from "./use-step-baseline";
 import { LABEL_COLOR, LABEL_TEXT, useStepGaugeRule } from "./use-step-gauge-rule";
 import { useStepShot } from "./use-step-shot";
@@ -255,6 +256,12 @@ export function TutorialRun({ steps, area }: { steps: TutorialStep[]; area: Guid
     onShot: baseline.record,
   });
   const { display } = gaugeMeasure;
+  // 화면에 보이는 막대 · 문구 · 연함 / 진함 창은 모두 이 다듬은 값에서 정한다. 원래 값은 디버그에만 보인다
+  const smoothed = useSmoothedGauge(display?.bar ?? null);
+  const shown = useMemo(
+    () => (display ? { ...display, bar: smoothed.bar, label: smoothed.label } : null),
+    [display, smoothed],
+  );
   const gaugeUnavailable =
     display?.reason === "thinArea" ||
     display?.reason === "weakReference" ||
@@ -269,16 +276,16 @@ export function TutorialRun({ steps, area }: { steps: TutorialStep[]; area: Guid
   // 너무 진하면 멈추고 확인시키고, 단계를 넘길 때 연하면 더 바를지 묻는다. 둘 다 단계마다 새로 시작한다
   const stepKey = `${run.id}:${step}`;
   const gaugeReading = gaugeActive && visibleGauge && reason !== "far";
-  const tooDark = useTooDarkNotice({ display, enabled: gaugeReading, stepKey });
+  const tooDark = useTooDarkNotice({ display: shown, enabled: gaugeReading, stepKey });
   const [lackKey, setLackKey] = useState<string | null>(null);
   const lackAsked = useRef(new Set<string>());
-  const gaugeLabel = display?.label ?? null;
-  const meterBlocked = paused || reason === "far" || display?.bar == null;
+  const gaugeLabel = shown?.label ?? null;
+  const meterBlocked = paused || reason === "far" || shown?.bar == null;
   const meterColor = !gaugeLabel ? "#20DFFF" : LABEL_COLOR[gaugeLabel];
   const meterText = meterBlocked
     ? reason === "far"
       ? "조금 가까이 와 주세요"
-      : display?.bar == null
+      : shown?.bar == null
         ? "화장을 바르면 내 위치가 움직여요"
         : "측정을 잠시 멈췄어요"
     : gaugeLabel
@@ -361,7 +368,7 @@ export function TutorialRun({ steps, area }: { steps: TutorialStep[]; area: Guid
     if (finalCountdown.cancel()) return;
     if (shot.shooting || shot.saving || paused) return;
     // 레퍼런스보다 연하면 넘기기 전에 한 번 묻는다. 사용자가 목록에서 여기서 끝내겠다고 한 때는 묻지 않는다
-    if (!finishing && gaugeReading && needsMore(display) && !lackAsked.current.has(stepKey)) {
+    if (!finishing && gaugeReading && needsMore(shown) && !lackAsked.current.has(stepKey)) {
       lackAsked.current.add(stepKey);
       setLackKey(stepKey);
       return;
@@ -476,7 +483,7 @@ export function TutorialRun({ steps, area }: { steps: TutorialStep[]; area: Guid
             meter={{
               show: visibleGauge,
               text: meterText,
-              value: display?.bar ?? null,
+              value: shown?.bar ?? null,
               color: meterColor,
               blocked: meterBlocked,
             }}
