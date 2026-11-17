@@ -77,16 +77,21 @@ export function GuideDone() {
   // 이동만 한다. 실행은 실행 화면을 벗어날 때 끝난다
   return (
     <DoneView
-      total={run.captures.length || guide.steps.length}
-      title={guide.title}
-      channel={guide.channelTitle}
-      hasFinal={!!finalShot}
-      hasPhoto={hasPhoto}
-      finalPhoto={finalShot && <StepPhotoImg photo={finalShot} alt="완성 사진" />}
+      summary={{
+        total: run.captures.length || guide.steps.length,
+        title: guide.title,
+        channel: guide.channelTitle,
+      }}
+      photo={{
+        final: finalShot && <StepPhotoImg photo={finalShot} alt="완성 사진" />,
+        any: hasPhoto,
+      }}
       save={save}
-      onRetry={() => void persist(false)}
-      onHome={() => router.push("/home")}
-      onReport={() => recordId && router.replace(`/my/report?id=${encodeURIComponent(recordId)}`)}
+      actions={{
+        onRetry: () => void persist(false),
+        onHome: () => router.push("/home"),
+        onReport: () => recordId && router.replace(`/my/report?id=${encodeURIComponent(recordId)}`),
+      }}
     />
   );
 }
