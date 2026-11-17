@@ -180,7 +180,13 @@ export function useGaugeMeasure(input: GaugeMeasureInput) {
       runner?.feed(video, frame.landmarks, now);
       const mask = runner?.latestFor(now) ?? null;
       if (mask) {
-        const cellCover = readCover(mask, pixels, frame.landmarks, samplers.current.cells);
+        // 가림 표의 box는 영상 원본 크기 기준이라 같은 크기로 칸 점을 옮긴다
+        const cellCover = readCover(
+          mask,
+          { width: video.videoWidth, height: video.videoHeight },
+          frame.landmarks,
+          samplers.current.cells,
+        );
         cover = areaCover(cellCover, areasRef.current.current);
         state.areaCover = cover;
         grid = blankCovered(grid, cellCover);

@@ -223,9 +223,15 @@ async function runBench(report: (text: string) => void): Promise<BenchResult> {
         }
       } catch (e) {
         const error = e instanceof Error ? e.message : String(e);
-        for (const size of SIZES)
-          if (!result.runs.some((r) => r.provider === provider && r.size === size))
-            result.runs.push({ provider, size, ok: false, error });
+        for (const size of SIZES) {
+          const prev = result.runs.find((r) => r.provider === provider && r.size === size);
+          // 재는 중에 예외가 난 항목(runMs 없음)은 실패로 고친다. 이미 끝난 항목은 그대로 둔다
+          if (!prev) result.runs.push({ provider, size, ok: false, error });
+          else if (prev.ok && !prev.runMs) {
+            prev.ok = false;
+            prev.error = error;
+          }
+        }
       } finally {
         worker.terminate();
       }
