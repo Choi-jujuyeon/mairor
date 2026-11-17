@@ -68,7 +68,7 @@ interface GpuAdapterLike {
   info?: Record<string, unknown>;
   requestAdapterInfo?: () => Promise<Record<string, unknown>>;
   isFallbackAdapter?: boolean;
-  features?: Iterable<string>;
+  features?: { has: (feature: string) => boolean } & Iterable<string>;
   limits?: { maxBufferSize?: number };
 }
 
@@ -92,6 +92,9 @@ async function environment(): Promise<Record<string, unknown>> {
           device: info.device,
           description: info.description,
           isFallbackAdapter: adapter.isFallbackAdapter,
+          // 16비트 모델은 shader-f16이 있어야 WebGPU로 열린다
+          shaderF16: adapter.features?.has("shader-f16") ?? false,
+          features: adapter.features ? Array.from(adapter.features) : [],
           maxBufferSize: adapter.limits?.maxBufferSize,
         };
       }

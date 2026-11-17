@@ -1,4 +1,3 @@
-import { OCCLUSION_INPUT_SIZE } from "./constants";
 import type { OcclusionProvider, OcclusionRequest, OcclusionResponse } from "./messages";
 import { squareCropBox, toModelInput, type CropBox, type Point } from "./preprocess";
 
@@ -29,13 +28,24 @@ export type InputBuilder = (
 export interface OcclusionRunnerOptions {
   createWorker?: () => Worker;
   buildInput?: InputBuilder;
-  /** 시도할 방식 순서. 기본은 WebGPU가 있으면 WebGPU → wasm, 없으면 wasm */
+  /** 시도할 방식 순서. 없으면 detectProviders로 정한다 */
   providers?: OcclusionProvider[];
+  /** 시도할 방식 순서를 정하는 함수. 테스트에서 가짜를 넣는다 */
+  detectProviders?: () => Promise<OcclusionProvider[]>;
+  /** 입력 한 변. 없으면 방식별 기본값(INPUT_SIZE_BY_PROVIDER) */
   size?: number;
 }
 
-/** 직전 가림 표를 쓰는 최대 나이(ms). 이보다 오래되면 가림 정보가 없는 것으로 본다 */
+/**
+ * 직전 가림 표를 쓰는 최소 나이 한도(ms). 실행 간격이 길면 그 두 배까지 늘린다.
+ * 이보다 오래되면 가림 정보가 없는 것으로 본다
+ */
 export const MAX_MASK_AGE_MS = 1500;
+/**
+ * 방식별 입력 한 변. WebGPU는 384, wasm은 320이다. 갤럭시탭 S6 wasm 한 스레드 실측(2026-11-17)이
+ * 384에서 한 장 약 1.27초, 320에서 약 0.91초이고, 320도 입 가림 판정이 384와 97.8% 같다(DEMO_AI_CHECK)
+ */
+export const INPUT_SIZE_BY_PROVIDER: Record<OcclusionProvider, number> = { webgpu: 384, wasm: 320 };
 /** 방식마다 가장 짧은 실행 간격(ms). 실제로는 처리 시간의 1.5배보다 짧아지지 않는다 */
 const BASE_INTERVAL_MS: Record<OcclusionProvider, number> = { webgpu: 200, wasm: 600 };
 /** 한 번 도는 시간 가운데 값이 이보다 길면 가림 찾기를 끈다(게이지와 얼굴 추적을 막지 않으려고) */
@@ -49,6 +59,27 @@ const median = (values: number[]) => {
   const mid = sorted.length / 2;
   return sorted.length % 2 ? sorted[Math.floor(mid)] : (sorted[mid - 1] + sorted[mid]) / 2;
 };
+
+/**
+ * 쓸 수 있는 방식을 순서대로 고른다. 모델이 16비트 숫자(f16)를 쓰는데 WebGPU 어댑터가 f16 셰이더(shader-f16)를
+ * 지원해야 모델을 열 수 있어서, 그것까지 확인한 뒤에만 WebGPU를 시도한다(갤럭시탭 S6의 Adreno 6xx는 지원하지 않는다)
+ */
+export async function detectProviders(): Promise<OcclusionProvider[]> {
+  try {
+    const gpu = (
+      navigator as {
+        gpu?: {
+          requestAdapter: () => Promise<{ features: { has: (f: string) => boolean } } | null>;
+        };
+      }
+    ).gpu;
+    const adapter = await gpu?.requestAdapter();
+    if (adapter?.features.has("shader-f16")) return ["webgpu", "wasm"];
+  } catch {
+    // WebGPU를 쓸 수 없으면 wasm으로 간다
+  }
+  return ["wasm"];
+}
 
 /** 영상 한 장에서 얼굴 상자를 정사각형으로 잘라 size × size로 줄인 모델 입력을 만든다 */
 export const buildInputFromVideo: InputBuilder = (video, landmarks, size) => {
@@ -94,11 +125,7 @@ export class OcclusionRunner {
   };
 
   constructor(private readonly options: OcclusionRunnerOptions = {}) {
-    this.queue = options.providers
-      ? [...options.providers]
-      : typeof navigator !== "undefined" && "gpu" in navigator
-        ? ["webgpu", "wasm"]
-        : ["wasm"];
+    this.queue = options.providers ? [...options.providers] : [];
   }
 
   get status(): OcclusionStatus {
@@ -108,13 +135,25 @@ export class OcclusionRunner {
   /** 모델을 연다. 이미 열었거나 열고 있으면 아무것도 하지 않는다 */
   start() {
     if (this.current.state !== "idle") return;
-    this.openNext();
+    if (this.options.providers) {
+      this.openNext();
+      return;
+    }
+    // 쓸 수 있는 방식을 알아내는 동안은 열고 있는 것으로 둔다
+    this.current = { ...this.current, state: "loading" };
+    void (this.options.detectProviders ?? detectProviders)().then((list) => {
+      // 그 사이 닫혔으면 아무것도 하지 않는다
+      if (this.current.state !== "loading" || this.worker) return;
+      this.queue = [...list];
+      this.openNext();
+    });
   }
 
   /** 지금 쓸 수 있는 가림 표. 꺼져 있거나 너무 오래됐으면 null(가림 정보 없음) */
   latestFor(now: number): OcclusionResult | null {
     if (this.current.state !== "on" || !this.latest) return null;
-    return now - this.latest.at <= MAX_MASK_AGE_MS ? this.latest.result : null;
+    const maxAge = Math.max(MAX_MASK_AGE_MS, 2 * (this.current.intervalMs ?? 0));
+    return now - this.latest.at <= maxAge ? this.latest.result : null;
   }
 
   /** 돌릴 때가 됐고 쉬는 중이면 이 영상 한 장을 보낸다 */
@@ -128,18 +167,15 @@ export class OcclusionRunner {
       return;
     }
     if (now < this.nextAt) return;
-    const built = (this.options.buildInput ?? buildInputFromVideo)(
-      video,
-      landmarks,
-      this.options.size ?? OCCLUSION_INPUT_SIZE,
-    );
+    const size = this.options.size ?? INPUT_SIZE_BY_PROVIDER[this.provider ?? "wasm"];
+    const built = (this.options.buildInput ?? buildInputFromVideo)(video, landmarks, size);
     if (!built) return;
     const id = this.nextId++;
     this.busy = { id, box: built.box, sentAt: now };
     const message: OcclusionRequest = {
       type: "run",
       id,
-      size: this.options.size ?? OCCLUSION_INPUT_SIZE,
+      size,
       input: built.input,
     };
     this.worker.postMessage(message, [built.input.buffer]);

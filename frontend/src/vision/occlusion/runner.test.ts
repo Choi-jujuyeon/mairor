@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import type { OcclusionRequest, OcclusionResponse } from "./messages";
-import { MAX_MASK_AGE_MS, OcclusionRunner, TOO_SLOW_MS, type InputBuilder } from "./runner";
+import {
+  detectProviders,
+  INPUT_SIZE_BY_PROVIDER,
+  MAX_MASK_AGE_MS,
+  OcclusionRunner,
+  TOO_SLOW_MS,
+  type InputBuilder,
+} from "./runner";
 
 /** 보낸 요청을 기록하고, 테스트가 응답을 직접 돌려주는 가짜 워커 */
 class FakeWorker {
@@ -193,5 +200,95 @@ describe("가림 찾기 실행기", () => {
     runner.dispose();
     expect(workers[0].terminated).toBe(true);
     expect(runner.status.state).toBe("off");
+  });
+
+  it("실행 간격이 길면 가림 표를 간격의 두 배까지 쓴다", () => {
+    const { runner, last } = setup(["wasm"]);
+    runner.start();
+    last().reply(ready("wasm"));
+    runner.feed(video, face, 1000);
+    // 처리 시간 1,500ms → 간격 2,250ms → 유효 4,500ms
+    last().reply(result(0, 1500, 1));
+    expect(runner.status.intervalMs).toBe(2250);
+    expect(runner.latestFor(1000 + 4500)).not.toBeNull();
+    expect(runner.latestFor(1000 + 4501)).toBeNull();
+  });
+});
+
+describe("방식과 입력 크기 고르기", () => {
+  it("방식별 입력 크기는 WebGPU 384, wasm 320이다", () => {
+    expect(INPUT_SIZE_BY_PROVIDER).toEqual({ webgpu: 384, wasm: 320 });
+  });
+
+  it("크기를 따로 주지 않으면 지금 쓰는 방식의 입력 크기로 보낸다", async () => {
+    const sizes: number[] = [];
+    const workers: FakeWorker[] = [];
+    const runner = new OcclusionRunner({
+      detectProviders: async () => ["wasm"],
+      buildInput: (_video, _landmarks, size) => {
+        sizes.push(size);
+        return { input: new Float32Array(3), box: { left: 0, top: 0, side: 10 } };
+      },
+      createWorker: () => {
+        const w = new FakeWorker();
+        workers.push(w);
+        return w as unknown as Worker;
+      },
+    });
+    runner.start();
+    expect(runner.status.state).toBe("loading");
+    await Promise.resolve();
+    await Promise.resolve();
+    workers[0].reply(ready("wasm"));
+    runner.feed(video, face, 0);
+    expect(sizes).toEqual([320]);
+    expect(workers[0].runs[0]).toMatchObject({ size: 320 });
+  });
+
+  it("방식을 알아내는 동안 닫으면 모델을 열지 않는다", async () => {
+    const workers: FakeWorker[] = [];
+    const runner = new OcclusionRunner({
+      detectProviders: async () => ["webgpu", "wasm"],
+      createWorker: () => {
+        const w = new FakeWorker();
+        workers.push(w);
+        return w as unknown as Worker;
+      },
+    });
+    runner.start();
+    runner.dispose();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(workers).toHaveLength(0);
+    expect(runner.status.state).toBe("off");
+  });
+});
+
+describe("쓸 수 있는 방식 알아내기", () => {
+  const withGpu = (gpu: unknown) => {
+    Object.defineProperty(globalThis, "navigator", { value: { gpu }, configurable: true });
+  };
+
+  it("WebGPU 어댑터가 f16 셰이더를 지원하면 WebGPU → wasm 순서다", async () => {
+    withGpu({ requestAdapter: async () => ({ features: new Set(["shader-f16"]) }) });
+    expect(await detectProviders()).toEqual(["webgpu", "wasm"]);
+  });
+
+  it("f16 셰이더가 없으면(갤럭시탭 S6) wasm만 쓴다", async () => {
+    withGpu({ requestAdapter: async () => ({ features: new Set(["timestamp-query"]) }) });
+    expect(await detectProviders()).toEqual(["wasm"]);
+  });
+
+  it("어댑터가 없거나 WebGPU가 없거나 오류가 나도 wasm이다", async () => {
+    withGpu({ requestAdapter: async () => null });
+    expect(await detectProviders()).toEqual(["wasm"]);
+    withGpu(undefined);
+    expect(await detectProviders()).toEqual(["wasm"]);
+    withGpu({
+      requestAdapter: async () => {
+        throw new Error("denied");
+      },
+    });
+    expect(await detectProviders()).toEqual(["wasm"]);
   });
 });
