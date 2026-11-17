@@ -14,7 +14,7 @@ export function gaugeVisualValue(value: number): number {
   return Math.round(eased * 100) / 100;
 }
 
-/** 연해요~진해요 게이지와 레퍼런스 위치선 */
+/** 연해요~진해요 게이지와 목표 구간 띠 */
 export function DensityMeter({
   value,
   color,
