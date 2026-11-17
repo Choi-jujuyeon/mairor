@@ -353,7 +353,9 @@ def white_color(face_map: np.ndarray, holes: np.ndarray) -> np.ndarray | None:
     """맨얼굴 지도(sRGB uint8)에서 흰자 색(선형 RGB). 흰자 칸이 없으면 None이다.
 
     화장한 뒤에는 아이라인·속눈썹이 흰자 둘레를 덮어 어둡게 읽히므로 맨얼굴(기준) 사진에서 잰다.
-    흰자 칸을 고르는 규칙(white_cells)은 레퍼런스 쪽을 재는 서비스 코드(eye_white)와 같다.
+    밝기로 칸을 고르는 규칙(white_cells)은 서비스 코드(eye_white)와 같다.
+    서비스는 사진마다 눈 테두리 안쪽 · 눈동자 원 밖 자리만 보지만(photo_white),
+    합성 지도에는 사진 자리가 없어 보지 않는다.
     """
     cells = white_cells(face_map, holes)
     if not cells.any():
