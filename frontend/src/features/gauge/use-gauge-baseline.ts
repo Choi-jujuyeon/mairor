@@ -12,13 +12,7 @@ import {
   type Baseline,
   type FrameQuality,
 } from "@/domain/gauge/baseline";
-import {
-  cellSampler,
-  readCells,
-  type CellLab,
-  type CellSampler,
-  type Pixels,
-} from "@/domain/gauge/cells";
+import { cellSampler, readCells, type CellLab, type Pixels } from "@/domain/gauge/cells";
 import { eyeAspect, frameState } from "@/domain/gauge/frame";
 import { nextStartBaseline, trimTail, type TailShot } from "@/domain/gauge/next-start";
 import {
@@ -27,7 +21,7 @@ import {
 } from "@/domain/gauge/registered-baseline";
 import type { Samplers } from "@/domain/gauge/samplers";
 import { FRAME, type FrameState } from "@/domain/gauge/stability";
-import { eyeSampler, readEyePixels, whiteOfFrames, type EyeSampler } from "@/domain/gauge/white";
+import { eyeSampler, readEyePixels, whiteOfFrames } from "@/domain/gauge/white";
 import {
   FRAME_STALE_MS,
   isRegionInView,
