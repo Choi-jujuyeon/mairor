@@ -112,7 +112,10 @@ export function PillButton({
           </span>
         </>
       ) : (
-        <span className="relative z-10">{children}</span>
+        // 버튼의 gap이 아이콘·글자 사이에 적용되도록 자식을 같은 줄에 둔다
+        <span className="relative z-10 inline-flex items-center justify-center gap-[inherit]">
+          {children}
+        </span>
       )}
     </button>
   );
