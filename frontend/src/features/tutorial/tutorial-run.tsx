@@ -257,12 +257,12 @@ export function TutorialRun({ steps, area }: { steps: TutorialStep[]; area: Guid
     display?.reason === "weakReference" ||
     display?.reason === "noReference" ||
     display?.reason === "noWhite";
-  const visibleGauge = showGauge && !gate.skipped && !gaugeUnavailable;
+  const visibleGauge = showGauge && !gaugeUnavailable;
   // 이전 화면에서 기준 없이 시작한 실행도 준비 카드를 다시 열어 같은 단계 기준을 모은다
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- 기준이 없는 기존 실행을 준비 카드로 복구한다
-    if (ready && showGauge && !gate.skipped && display?.reason === "noBaseline") setReady(false);
-  }, [ready, showGauge, gate.skipped, display?.reason]);
+    if (ready && showGauge && display?.reason === "noBaseline") setReady(false);
+  }, [ready, showGauge, display?.reason]);
   const gaugeLabel = display?.label ?? null;
   const meterBlocked = paused || reason === "far" || display?.bar == null;
   const meterColor = !gaugeLabel ? "#20DFFF" : LABEL_COLOR[gaugeLabel];
@@ -516,23 +516,18 @@ export function TutorialRun({ steps, area }: { steps: TutorialStep[]; area: Guid
                   frames: baseline.status.frames,
                   total: 15,
                   ready: stepBaseline !== null,
-                  canSkip: gate.canSkip,
                 }
               : undefined
           }
           onStart={() => {
-            if (!gate.needed || stepBaseline || gate.canSkip) {
-              if (gate.needed && !stepBaseline) gate.skip();
-              setReady(true);
-            }
+            if (!gate.needed || stepBaseline) setReady(true);
           }}
         />
       )}
 
-      {gate.cameraTuning && !gate.canSkip && <CameraTuningOverlay />}
+      {gate.cameraTuning && <CameraTuningOverlay />}
       {!ready &&
         !gate.cameraTuning &&
-        !gate.canSkip &&
         gate.needed &&
         !stepBaseline &&
         (baseline.status.front === false || gate.stalled) && <LookAtCameraOverlay />}
