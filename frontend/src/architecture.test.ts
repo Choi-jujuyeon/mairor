@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
@@ -24,17 +24,34 @@ function nodeOf(path: string) {
   return m ? `${m[1]}/${m[2]}` : null;
 }
 
+/** import · 동적 import · require · vi.mock 계열이 불러오는 경로를 모두 뽑는다(따옴표 종류 무관) */
+function specifiersOf(text: string) {
+  return [
+    ...text.matchAll(
+      /(?:\bfrom|\bimport|\brequire|\bvi\.(?:mock|doMock|unmock|importActual|importMock))\s*(?:<[^>\n]*>)?\s*\(?\s*["'`]([^"'`\n]+)["'`]/g,
+    ),
+  ].map((m) => m[1]);
+}
+
+/** 불러오는 경로가 가리키는 폴더 단위(features/home 등). 패키지이거나 폴더 단위가 아니면 null */
+function targetOf(spec: string, fromFile: string) {
+  const path = spec.startsWith("@/")
+    ? spec.slice(2)
+    : spec.startsWith(".")
+      ? relative(SRC, resolve(dirname(fromFile), spec)).replaceAll("\\", "/")
+      : null;
+  const m = path?.match(/^(features|domain|vision)\/([^/]+)/);
+  return m ? `${m[1]}/${m[2]}` : null;
+}
+
 function graph() {
   const edges = new Map<string, Set<string>>();
   for (const path of files(SRC)) {
     const from = nodeOf(path);
     if (!from) continue;
-    const text = readFileSync(path, "utf8");
-    for (const m of text.matchAll(
-      /(?:from|vi\.mock\()\s*"@\/(features|domain|vision)\/([^/"]+)/g,
-    )) {
-      const to = `${m[1]}/${m[2]}`;
-      if (to === from) continue;
+    for (const spec of specifiersOf(readFileSync(path, "utf8"))) {
+      const to = targetOf(spec, path);
+      if (!to || to === from) continue;
       if (!edges.has(from)) edges.set(from, new Set());
       edges.get(from)!.add(to);
     }
@@ -74,6 +91,28 @@ describe("폴더 구조", () => {
           bad.push(`${from} -> ${to}`);
       }
     expect(bad).toEqual([]);
+  });
+
+  it("동적 import·require·vi.importActual·상대 경로로 가져와도 알아본다", () => {
+    const text = [
+      'import { a } from "@/features/a";',
+      "const b = await import('@/domain/b');",
+      'const c = require("../../features/c");',
+      'const d = await vi.importActual<typeof import("@/vision/d")>("@/vision/d");',
+      "vi.doMock(`@/domain/e`);",
+      'import "@/features/f";',
+      'import { z } from "react";',
+    ].join("\n");
+    const from = join(SRC, "domain/gauge/x.ts");
+    expect(specifiersOf(text).map((spec) => targetOf(spec, from))).toEqual([
+      "features/a",
+      "domain/b",
+      "features/c",
+      "vision/d",
+      "domain/e",
+      "features/f",
+      null,
+    ]);
   });
 
   it("순환 검사 자체가 순환을 알아본다", () => {

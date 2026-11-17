@@ -154,8 +154,8 @@ public/
 
 **의존 방향**: `app → features → domain → vision · lib · components`. 아래 계층은 위 계층을 가져오지 않는다.
 
-- 이 방향은 eslint가 막는다 (`eslint.config.mjs`의 `no-restricted-imports`, 테스트 파일 포함). 예외는 page를 직접 올려 통합 동작을 검증하는 테스트 두 개뿐이고 설정에 이름이 적혀 있다
-- 같은 계층의 폴더끼리 서로 가져오는 순환은 `src/architecture.test.ts`가 막는다. 파일 단위 순환은 느려서 `npm run lint:cycles`로 따로 돌린다
+- 이 방향은 eslint가 막는다 (`eslint.config.mjs`의 `no-restricted-imports`, 테스트 파일 포함. `@/` 별칭과 `../`로 돌아 가져오는 경로를 모두 막는다). 예외는 page를 직접 올려 통합 동작을 검증하는 테스트 두 개뿐이고 설정에 이름이 적혀 있다
+- 같은 계층의 폴더끼리 서로 가져오는 순환은 `src/architecture.test.ts`가 막는다(동적 import·`require`·`vi.mock` 계열과 상대 경로도 센다). 파일 단위 순환은 느려서 `npm run lint:cycles`로 따로 돌린다
 - 순환이 생기면 공통 타입이나 값을 아래 계층으로 내리거나, 한쪽이 다른 쪽을 받도록 인자로 바꾼다
 
 **import**

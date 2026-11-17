@@ -12,10 +12,14 @@ const forbid = (...layers) => ({
     "no-restricted-imports": [
       "error",
       {
-        patterns: layers.map((layer) => ({
-          group: [`@/${layer}`, `@/${layer}/**`],
-          message: `이 폴더는 @/${layer}를 가져올 수 없다. 의존은 app → features → domain → vision·lib 한 방향이다.`,
-        })),
+        patterns: layers.flatMap((layer) => {
+          const message = `이 폴더는 ${layer}를 가져올 수 없다. 의존은 app → features → domain → vision·lib 한 방향이다.`;
+          return [
+            { group: [`@/${layer}`, `@/${layer}/**`], message },
+            // 상대 경로로 돌아 가져오는 것도 막는다
+            { regex: String.raw`^\.{1,2}/(?:.*/)?${layer}(?:/|$)`, message },
+          ];
+        }),
       },
     ],
   },
