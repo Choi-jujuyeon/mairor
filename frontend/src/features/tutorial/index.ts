@@ -7,3 +7,4 @@ export { TutorialTopBar } from "./top-bar";
 export { SelfiePreview } from "./selfie-preview";
 export { StepList, type StepListItem } from "./step-list";
 export { useStepShot, type ShotState } from "./use-step-shot";
+export { TutorialEntry } from "./tutorial-entry";
