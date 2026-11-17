@@ -3,7 +3,12 @@ import { act, useEffect } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { GAUGE_SMOOTH_MS, useSmoothedGauge, type SmoothedGauge } from "./use-smoothed-gauge";
+import {
+  GAUGE_SMOOTH_MS,
+  gaugeLabelIndex,
+  useSmoothedGauge,
+  type SmoothedGauge,
+} from "./use-smoothed-gauge";
 
 const probe: { current: SmoothedGauge | null } = { current: null };
 function Probe({ bar }: { bar: number | null }) {
@@ -49,12 +54,12 @@ describe("게이지 표시 값 다듬기", () => {
 
     await advance(GAUGE_SMOOTH_MS * 10);
     expect(shown().bar).toBe(60);
-    // 경계(비율 1.183)를 막 넘은 값은 여유 10%를 넘기 전까지 「비슷해요」로 둔다
-    expect(shown().label).toBe("similar");
+    // 목표(50)를 막 넘어도 「비슷해요」이고, 55를 넘으면 「진해요」다
+    expect(shown().label).toBe("darker");
 
-    await render(70);
+    await render(50);
     await advance(GAUGE_SMOOTH_MS * 10);
-    expect(shown()).toEqual({ bar: 70, label: "darker" });
+    expect(shown()).toEqual({ bar: 50, label: "similar" });
   });
 
   it("짧게 출렁이는 값은 막대도 문구도 그대로 따라 흔들리지 않는다", async () => {
@@ -77,5 +82,19 @@ describe("게이지 표시 값 다듬기", () => {
     await render(null);
     await advance(100);
     expect(shown()).toEqual({ bar: null, label: null });
+  });
+
+  it("문구 경계: 연해요 35 미만 · 비슷해요 35~55 · 진해요 55 초과, 되돌아올 때만 3점 완충", () => {
+    expect([20, 34.9, 35, 50, 55, 55.1, 90].map((b) => gaugeLabelIndex(b, null))).toEqual([
+      0, 0, 1, 1, 1, 2, 2,
+    ]);
+    // 올라갈 때는 경계를 넘는 순간 바뀐다
+    expect(gaugeLabelIndex(35, 0)).toBe(1);
+    expect(gaugeLabelIndex(55.1, 1)).toBe(2);
+    // 내려올 때는 완충만큼 더 내려가야 바뀐다
+    expect(gaugeLabelIndex(53, 2)).toBe(2);
+    expect(gaugeLabelIndex(51.9, 2)).toBe(1);
+    expect(gaugeLabelIndex(33, 1)).toBe(1);
+    expect(gaugeLabelIndex(31.9, 1)).toBe(0);
   });
 });
