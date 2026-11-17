@@ -12,7 +12,10 @@
   "white": {
     "frames": 15,
     "share": 0.25,
-    "clip": 250
+    "clip": 250,
+    "inset": 0.05,
+    "irisScale": 1.2,
+    "minPixels": 20
   },
   "methods": {
     "color": {

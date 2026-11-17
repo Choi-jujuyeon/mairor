@@ -246,6 +246,9 @@ def spec() -> dict:
             "frames": eye_white.WHITE_FRAMES,
             "share": eye_white.WHITE_SHARE,
             "clip": eye_white.WHITE_CLIP,
+            "inset": eye_white.WHITE_INSET,
+            "irisScale": eye_white.IRIS_SCALE,
+            "minPixels": eye_white.MIN_WHITE_PIXELS,
         },
         "methods": {
             "color": {
