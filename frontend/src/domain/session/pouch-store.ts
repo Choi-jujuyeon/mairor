@@ -1,3 +1,5 @@
+"use client";
+
 import type { PouchItem } from "@/domain/pouch";
 
 import { STORAGE_KEYS } from "./storage";

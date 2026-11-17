@@ -1,3 +1,5 @@
+"use client";
+
 import { STORAGE_KEYS } from "./storage";
 import { createStore } from "./store";
 import type { ReportSummary } from "./types";

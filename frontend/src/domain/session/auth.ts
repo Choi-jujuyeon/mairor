@@ -1,3 +1,5 @@
+"use client";
+
 import { STORAGE_KEYS, isObject } from "./storage";
 import { createStore } from "./store";
 

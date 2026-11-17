@@ -1,3 +1,5 @@
+"use client";
+
 import { useCallback } from "react";
 
 import { STORAGE_KEYS, isObject } from "./storage";

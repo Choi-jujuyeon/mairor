@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useState } from "react";
 
 /** 상태마다 키를 따로 둔다. 실행(run)은 메모리에만 두어 키가 없다 */
