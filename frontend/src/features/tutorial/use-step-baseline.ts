@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { useGaugeBaseline } from "@/features/gauge";
 import type { RegionName } from "@/vision/face";
@@ -51,12 +51,20 @@ export function useStepBaseline({
   const stepBaseline = baseline.stepBaseline(step);
   const cameraTuning = !ready && needed && !stepBaseline && baseline.status.lock === null;
   const [stalledAt, setStalledAt] = useState<{ key: string; frames: number } | null>(null);
+  const [retries, setRetries] = useState(0);
   const { frames, lock } = baseline.status;
   useEffect(() => {
     if (ready || !needed || stepBaseline || lock === null) return;
     const timer = setTimeout(() => setStalledAt({ key, frames }), 1000);
     return () => clearTimeout(timer);
-  }, [ready, needed, stepBaseline, frames, lock, key]);
+  }, [ready, needed, stepBaseline, frames, lock, key, retries]);
+  const { restart } = baseline;
+  /** 멈춘 기준 사진 모으기를 처음부터 다시 한다. 다시 1초 안에 모이지 않으면 멈춘 안내가 다시 뜬다 */
+  const retry = useCallback(() => {
+    restart();
+    setStalledAt(null);
+    setRetries((count) => count + 1);
+  }, [restart]);
   const stalled =
     !cameraTuning &&
     !ready &&
@@ -72,5 +80,6 @@ export function useStepBaseline({
     gaugeActive,
     cameraTuning,
     stalled,
+    retry,
   };
 }

@@ -545,7 +545,9 @@ export function TutorialRun({ steps, area }: { steps: TutorialStep[]; area: Guid
         !gate.cameraTuning &&
         gate.needed &&
         !stepBaseline &&
-        (baseline.status.front === false || gate.stalled) && <LookAtCameraOverlay />}
+        (baseline.status.front === false || gate.stalled) && (
+          <LookAtCameraOverlay onRetry={gate.stalled ? gate.retry : undefined} />
+        )}
 
       {review.photo && (
         <PhotoReview
