@@ -1,6 +1,6 @@
 import { Check } from "lucide-react";
 
-import { GROUPS, TAG_BG } from "@/domain/check/match-groups";
+import { GROUPS, TAG_BG } from "@/domain/check";
 import type { MatchKind } from "@/domain/session";
 import { cn } from "@/lib/utils";
 

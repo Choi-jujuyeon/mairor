@@ -3,7 +3,7 @@
 import { ArrowLeft } from "lucide-react";
 import { useState } from "react";
 
-import { toneOf } from "@/domain/check/color";
+import { toneOf } from "@/domain/check";
 import type { PouchItem } from "@/domain/pouch";
 import type { Choice } from "@/domain/session";
 import { cn } from "@/lib/utils";

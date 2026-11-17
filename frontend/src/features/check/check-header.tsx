@@ -1,6 +1,6 @@
 import { Plus } from "lucide-react";
 
-import type { MatchLoad } from "@/domain/check/match-api";
+import type { MatchLoad } from "@/domain/check";
 
 /** 제품 체크 머리말. 맞춘 개수와 맞춰 보는 상태 안내, 제품 등록 버튼 */
 export function CheckHeader({

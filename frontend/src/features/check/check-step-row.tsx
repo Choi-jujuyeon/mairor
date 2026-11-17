@@ -1,5 +1,4 @@
-import type { CheckRow, NoneKind } from "@/domain/check/guide-check";
-import { GROUPS, TAG_BG } from "@/domain/check/match-groups";
+import { GROUPS, TAG_BG, type CheckRow, type NoneKind } from "@/domain/check";
 import type { GuideStepModel } from "@/domain/guide";
 import type { MatchKind } from "@/domain/session";
 import { cn } from "@/lib/utils";

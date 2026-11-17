@@ -3,8 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { choiceOf, userChoice, withChoice, type CheckRow } from "@/domain/check/guide-check";
-import type { MatchLoad } from "@/domain/check/match-api";
+import { choiceOf, userChoice, withChoice, type CheckRow, type MatchLoad } from "@/domain/check";
 import type { GuideModel } from "@/domain/guide";
 import {
   ExecutionMismatchError,

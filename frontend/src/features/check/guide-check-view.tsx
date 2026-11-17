@@ -4,15 +4,17 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { PillButton } from "@/components/ui/pill-button";
-import { COMPAT_TYPES, isCompatible } from "@/domain/check/compat";
 import {
+  COMPAT_TYPES,
   checkRows,
+  isCompatible,
   pickCounts,
   swapList,
   userChoice,
+  useGuideMatch,
   withChoice,
-} from "@/domain/check/guide-check";
-import { useGuideMatch, type StepMatch } from "@/domain/check/match-api";
+  type StepMatch,
+} from "@/domain/check";
 import { useGuide } from "@/domain/guide-run";
 import { emptyDraft, type PouchItem, type ProductDraft } from "@/domain/pouch";
 import {
