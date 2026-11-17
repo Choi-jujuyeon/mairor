@@ -24,8 +24,8 @@ export const EXAMPLE_LOOKS: ExampleLook[] = [
     title: "쿨톤의 물먹 코랄 봄 메이크업",
     date: "11월 8일",
     steps: 6,
-    photoUrl: "/images/report-example-2.jpg",
-    photoClass: "object-[42%_35%]",
+    photoUrl: "/images/login-editorial.png",
+    photoClass: "object-[50%_32%]",
   },
   {
     // 첫 사진의 입술·볼 부분을 확대해 다른 사진처럼 보이게 한다

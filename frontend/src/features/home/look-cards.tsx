@@ -56,7 +56,7 @@ export function AgainCard({ last, onReplay }: { last: ReportSummary; onReplay: (
             <span className="font-serif text-[26px] leading-none text-ink italic">Again</span>
             <span className="text-[16px] text-mute">지난 가이드 다시 따라 하기</span>
           </span>
-          <span className="font-display text-[21px] leading-[1.3] text-pretty text-ink">
+          <span className="line-clamp-3 font-display text-[21px] leading-[1.3] text-pretty text-ink">
             {last.title}
           </span>
         </div>

@@ -94,10 +94,10 @@ export function HomeView() {
   };
 
   return (
-    <main className="flex min-h-0 flex-1 flex-col">
+    <main className="flex flex-1 flex-col">
       <HomeHeader />
 
-      <div className="flex min-h-0 flex-1 flex-col gap-[18px] px-10 pt-3 pb-6">
+      <div className="flex flex-1 flex-col gap-[18px] px-10 pt-3 pb-6">
         <div className="flex flex-col gap-2">
           <span className="font-label text-[16px] font-semibold tracking-[.16em] text-mute">
             {today}
@@ -127,7 +127,6 @@ export function HomeView() {
           sync={data.sync}
           waiting={data.pouchWaiting}
           hidden={data.pouchHidden}
-          compact={Boolean(last)}
         />
 
         <RecentReports reports={reports} note={reportNote} />
