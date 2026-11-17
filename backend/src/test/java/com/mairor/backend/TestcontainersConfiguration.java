@@ -20,6 +20,9 @@ public class TestcontainersConfiguration {
   @Bean
   @ServiceConnection(name = "redis")
   GenericContainer<?> redisContainer() {
-    return new GenericContainer<>(DockerImageName.parse("redis:7.4-alpine")).withExposedPorts(6379);
+    // 운영 compose 와 같은 옵션. 유휴 만료 종료 훅은 이 키 만료 알림으로 불린다
+    return new GenericContainer<>(DockerImageName.parse("redis:7.4-alpine"))
+        .withExposedPorts(6379)
+        .withCommand("redis-server", "--notify-keyspace-events", "Egx");
   }
 }

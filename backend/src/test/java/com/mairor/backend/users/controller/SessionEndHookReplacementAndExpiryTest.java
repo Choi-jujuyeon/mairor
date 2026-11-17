@@ -3,6 +3,7 @@ package com.mairor.backend.users.controller;
 import static com.mairor.backend.testsupport.AuthFlowClient.CHROME_WINDOWS;
 import static com.mairor.backend.testsupport.AuthFlowClient.SAFARI_IPHONE;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 import com.mairor.backend.TestcontainersConfiguration;
 import com.mairor.backend.common.security.SessionEndReason;
@@ -241,5 +242,29 @@ class SessionEndHookReplacementAndExpiryTest {
         .extracting(c -> c.end().reason())
         .contains(SessionEndReason.ABSOLUTE_EXPIRED);
     assertThat(failures("absolute_expired")).isEqualTo(before + 1);
+  }
+
+  /**
+   * 유휴 만료는 요청 없이 일어나므로, Redis 가 세션의 만료 알림 키를 지울 때 보내는 알림으로 종료 훅이 불린다(운영과 같은 경로). 알림은 비동기라 기다려서
+   * 확인한다.
+   */
+  @Test
+  void anIdleSessionThatRedisExpiresCallsTheHookWithIdleExpired() throws Exception {
+    Account account = flow.signUp();
+    Login login = flow.login(account, CHROME_WINDOWS);
+    hook.reset();
+
+    sessionStore.expireNow(sessionIdOf(login));
+
+    await()
+        .atMost(Duration.ofSeconds(10))
+        .untilAsserted(
+            () ->
+                assertThat(hook.calls)
+                    .extracting(call -> call.end().sessionId(), call -> call.end().reason())
+                    .contains(
+                        org.assertj.core.groups.Tuple.tuple(
+                            sessionIdOf(login), SessionEndReason.IDLE_EXPIRED)));
+    assertThat(hook.calls.get(0).end().userId()).isEqualTo(account.userId().toString());
   }
 }

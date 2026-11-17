@@ -58,7 +58,9 @@ public class FaceRegistrationOrphanRepository {
         offset = 0;
         break;
       }
+      int scanned = 0;
       for (Candidate candidate : candidates) {
+        scanned++;
         Set<String> activeIds =
             activeSessionsByUser.computeIfAbsent(candidate.userId(), this::activeSessionIdsFor);
         if (!activeIds.contains(candidate.sessionId())) {
@@ -68,9 +70,10 @@ public class FaceRegistrationOrphanRepository {
           }
         }
       }
-      offset += candidates.size();
+      // limit 을 채워 페이지 중간에 멈췄으면 실제로 확인한 후보까지만 넘긴다. 남은 후보는 다음 주기가 확인한다
+      offset += scanned;
       pages++;
-      if (candidates.size() < pageSize) {
+      if (scanned == candidates.size() && candidates.size() < pageSize) {
         offset = 0;
         break;
       }
@@ -78,7 +81,8 @@ public class FaceRegistrationOrphanRepository {
         break;
       }
     }
-    cursor.set(offset);
+    // 이번에 찾은 고아는 호출한 쪽이 정리해 다음 조회 결과에서 빠지므로, 그만큼 위치를 당겨야 남은 후보를 건너뛰지 않는다
+    cursor.set(offset == 0 ? 0 : Math.max(0, offset - missing.size()));
     return missing;
   }
 
