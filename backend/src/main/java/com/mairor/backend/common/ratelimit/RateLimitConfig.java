@@ -7,7 +7,10 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.core.StringRedisTemplate;
 
-/** Provides independent IP request limiters for each public endpoint group. */
+/**
+ * 공개 API 묶음마다 따로 세는 IP 요청 제한. 같은 타입 빈이 넷이라 주입하는 곳은 빈 이름({@code @Qualifier})으로 고른다. 인메모리와 Redis 구현은
+ * 설정으로 하나만 뜨고, 같은 이름을 쓴다.
+ */
 @Configuration
 public class RateLimitConfig {
 
@@ -26,7 +29,7 @@ public class RateLimitConfig {
     return new InMemoryRateLimiter(rule.limit(), rule.window());
   }
 
-  @Bean
+  @Bean("emailAvailabilityRateLimiter")
   @ConditionalOnProperty(prefix = "app.rate-limit", name = "store-type", havingValue = "redis")
   RateLimiter redisEmailAvailabilityRateLimiter(
       RateLimitProperties properties, StringRedisTemplate redis) {
@@ -49,7 +52,7 @@ public class RateLimitConfig {
     return new InMemoryRateLimiter(rule.limit(), rule.window());
   }
 
-  @Bean
+  @Bean("emailVerificationRateLimiter")
   @ConditionalOnProperty(prefix = "app.rate-limit", name = "store-type", havingValue = "redis")
   RateLimiter redisEmailVerificationRateLimiter(
       RateLimitProperties properties, StringRedisTemplate redis) {
@@ -72,7 +75,7 @@ public class RateLimitConfig {
     return new InMemoryRateLimiter(rule.limit(), rule.window());
   }
 
-  @Bean
+  @Bean("passwordResetRateLimiter")
   @ConditionalOnProperty(prefix = "app.rate-limit", name = "store-type", havingValue = "redis")
   RateLimiter redisPasswordResetRateLimiter(
       RateLimitProperties properties, StringRedisTemplate redis) {
@@ -92,7 +95,7 @@ public class RateLimitConfig {
     return new InMemoryRateLimiter(rule.limit(), rule.window());
   }
 
-  @Bean
+  @Bean("googleLoginRateLimiter")
   @ConditionalOnProperty(prefix = "app.rate-limit", name = "store-type", havingValue = "redis")
   RateLimiter redisGoogleLoginRateLimiter(
       RateLimitProperties properties, StringRedisTemplate redis) {

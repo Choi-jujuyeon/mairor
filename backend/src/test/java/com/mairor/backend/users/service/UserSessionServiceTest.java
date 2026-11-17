@@ -17,6 +17,7 @@ import com.mairor.backend.common.security.SessionEnd;
 import com.mairor.backend.common.security.SessionEndHook;
 import com.mairor.backend.common.security.SessionEndNotifier;
 import com.mairor.backend.common.security.SessionEndReason;
+import com.mairor.backend.common.security.SessionLookup;
 import com.mairor.backend.common.security.SessionMetrics;
 import com.mairor.backend.common.security.UnreadableSessionCleaner;
 import com.mairor.backend.common.security.UnreadableSessionException;
@@ -70,7 +71,7 @@ class UserSessionServiceTest {
     when(sessions.findByPrincipalName(
             org.mockito.ArgumentMatchers.argThat(id -> !userId.toString().equals(id))))
         .thenReturn(Map.of());
-    service = new UserSessionService(sessions, notifier, unreadable);
+    service = new UserSessionService(new SessionLookup(sessions, unreadable), notifier);
   }
 
   /** 로그인 시각이 있는 세션. */

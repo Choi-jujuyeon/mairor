@@ -1,6 +1,7 @@
 package com.mairor.backend.users.support;
 
 import com.mairor.backend.common.error.BusinessException;
+import com.mairor.backend.common.error.ErrorCode;
 import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
@@ -11,7 +12,10 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.stereotype.Component;
 
-/** Serializes successful logins for one account across backend instances. */
+/**
+ * 한 계정의 로그인을 서버 여러 대에 걸쳐 하나씩 처리한다(계정당 로그인 세션 1개). 잠금을 3초 안에 얻지 못하면 429 {@code TOO_MANY_REQUESTS}
+ * (Retry-After: 1), 기다리는 중에 서버가 내려가면 503 {@code SERVICE_UNAVAILABLE} 이다. 잠금은 2분 뒤 저절로 풀린다.
+ */
 @Component
 public class RedisAccountSessionLock {
 
@@ -44,10 +48,7 @@ public class RedisAccountSessionLock {
         Thread.sleep(RETRY_MILLIS);
       } catch (InterruptedException e) {
         Thread.currentThread().interrupt();
-        throw new BusinessException(
-            org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE,
-            "ACCOUNT_LOGIN_BUSY",
-            "로그인 처리 중입니다. 잠시 후 다시 시도해 주세요.");
+        throw new BusinessException(ErrorCode.SERVICE_UNAVAILABLE);
       }
     }
 
@@ -66,10 +67,9 @@ public class RedisAccountSessionLock {
     try {
       redis.execute(RELEASE, List.of(key), token);
     } catch (RuntimeException e) {
-      // The lease expires automatically. Do not turn a completed login into an error because
-      // release failed.
-      log.warn("Could not release account login lock; it will expire automatically");
-      log.debug("Account login lock release failed", e);
+      // 잠금은 저절로 풀리므로, 이미 끝난 로그인을 해제 실패 때문에 오류로 바꾸지 않는다
+      log.warn("계정 로그인 잠금을 풀지 못했습니다. 만료되면 저절로 풀립니다");
+      log.debug("계정 로그인 잠금 해제 실패", e);
     }
   }
 }

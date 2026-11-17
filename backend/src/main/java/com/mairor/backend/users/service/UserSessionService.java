@@ -4,40 +4,31 @@ import com.mairor.backend.common.security.SessionEnd;
 import com.mairor.backend.common.security.SessionEndHook;
 import com.mairor.backend.common.security.SessionEndNotifier;
 import com.mairor.backend.common.security.SessionEndReason;
-import com.mairor.backend.common.security.UnreadableSessionCleaner;
+import com.mairor.backend.common.security.SessionLookup;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import org.springframework.session.FindByIndexNameSessionRepository;
 import org.springframework.session.Session;
 import org.springframework.stereotype.Service;
 
 /**
  * 회원의 로그인 세션 정리: 로그아웃 직전 훅, 새 로그인이 이전 세션을 대체, 비밀번호 재설정이 모든 세션을 끊음.
  *
- * <p>세션은 {@link FindByIndexNameSessionRepository} 로 다룬다. Spring Session 이 {@code PRINCIPAL_NAME} 을
- * userId 로 색인하므로 회원의 세션을 찾을 수 있다. 값을 읽을 수 없는(손상된) 세션이 섞여 있으면 저장소의 조회·삭제가 실패하므로, 그 세션만 {@link
- * UnreadableSessionCleaner} 로 값을 읽지 않고 지운다. 그렇지 않으면 손상된 세션 하나 때문에 그 회원은 다시 로그인할 수도, 비밀번호를 재설정할 수도
- * 없다.
+ * <p>세션은 {@link SessionLookup} 으로 다룬다. Spring Session 이 {@code PRINCIPAL_NAME} 을 userId 로 색인하므로 회원의
+ * 세션을 찾을 수 있다. 값을 읽을 수 없는(손상된) 세션도 찾아 지우므로, 손상된 세션 하나 때문에 그 회원이 다시 로그인하거나 비밀번호를 재설정하지 못하는 일은 없다.
  *
  * <p>보장 범위: 호출 시점에 조회된 세션을 지운다. 지우는 도중에 막 시작된 로그인이 나중에 발급한 세션이나 이미 인증을 통과해 실행 중인 요청은 막지 못한다.
  */
 @Service
 public class UserSessionService {
 
-  private final FindByIndexNameSessionRepository<? extends Session> sessions;
+  private final SessionLookup sessions;
   private final SessionEndNotifier sessionEnd;
-  private final UnreadableSessionCleaner unreadable;
 
-  public UserSessionService(
-      FindByIndexNameSessionRepository<? extends Session> sessions,
-      SessionEndNotifier sessionEnd,
-      UnreadableSessionCleaner unreadable) {
+  public UserSessionService(SessionLookup sessions, SessionEndNotifier sessionEnd) {
     this.sessions = sessions;
     this.sessionEnd = sessionEnd;
-    this.unreadable = unreadable;
   }
 
   /**
@@ -65,7 +56,7 @@ public class UserSessionService {
   public int revokeAll(UUID userId, String currentSessionId) {
     List<String> others = new ArrayList<>();
     boolean hasCurrent = false;
-    for (String id : sessionsOf(userId).keySet()) {
+    for (String id : sessions.byPrincipal(userId.toString()).keySet()) {
       if (id.equals(currentSessionId)) {
         hasCurrent = true;
       } else {
@@ -106,7 +97,7 @@ public class UserSessionService {
   public int replaceForNewLogin(UUID userId) {
     int deleted = 0;
     RuntimeException failure = null;
-    for (Map.Entry<String, Session> entry : sessionsOf(userId).entrySet()) {
+    for (Map.Entry<String, Session> entry : sessions.byPrincipal(userId.toString()).entrySet()) {
       Session session = entry.getValue();
       if (session != null && session.isExpired()) {
         continue;
@@ -114,7 +105,7 @@ public class UserSessionService {
       try {
         sessionEnd.bestEffort(
             new SessionEnd(userId.toString(), entry.getKey(), SessionEndReason.REPLACED_BY_LOGIN));
-        delete(userId, entry.getKey());
+        sessions.delete(userId.toString(), entry.getKey());
         deleted++;
       } catch (RuntimeException e) {
         if (failure == null) {
@@ -133,43 +124,6 @@ public class UserSessionService {
   private void endForAll(UUID userId, String sessionId) {
     sessionEnd.strict(
         new SessionEnd(userId.toString(), sessionId, SessionEndReason.ALL_DEVICES_REVOKED));
-    delete(userId, sessionId);
-  }
-
-  /** 회원의 세션. 값을 읽을 수 없는 세션은 ID 만 있고 값이 {@code null} 이다. */
-  private Map<String, Session> sessionsOf(UUID userId) {
-    try {
-      return new LinkedHashMap<String, Session>(sessions.findByPrincipalName(userId.toString()));
-    } catch (RuntimeException e) {
-      if (!UnreadableSessionCleaner.isUnreadable(e)) {
-        throw e;
-      }
-    }
-    Map<String, Session> found = new LinkedHashMap<>();
-    for (String id : unreadable.sessionIdsOf(userId.toString())) {
-      try {
-        Session session = sessions.findById(id);
-        if (session != null) {
-          found.put(id, session);
-        }
-      } catch (RuntimeException e) {
-        if (!UnreadableSessionCleaner.isUnreadable(e)) {
-          throw e;
-        }
-        found.put(id, null);
-      }
-    }
-    return found;
-  }
-
-  private void delete(UUID userId, String sessionId) {
-    try {
-      sessions.deleteById(sessionId);
-    } catch (RuntimeException e) {
-      if (!UnreadableSessionCleaner.isUnreadable(e)) {
-        throw e;
-      }
-      unreadable.remove(userId.toString(), sessionId);
-    }
+    sessions.delete(userId.toString(), sessionId);
   }
 }

@@ -10,7 +10,13 @@ import java.util.concurrent.ThreadLocalRandom;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 
-/** Redis-backed login attempt limiter. Each email transition is atomic across backend instances. */
+/**
+ * Redis 에 두는 로그인 시도 제한. 이메일 하나의 상태 변화는 Lua 스크립트 하나로 처리해 서버 여러 대에서도 원자적이다.
+ *
+ * <p>인메모리 구현과 다른 점이 하나 있다. 진행 중인 시도가 남은 상태도 마지막 시도 뒤 {@code attempt-ttl} 이 지나면 지운다. 시도 도중에 서버가 죽으면
+ * 그 시도는 끝나지 않는데, 인메모리는 재시작하면 상태가 사라지지만 Redis 에서는 영영 남아 그 이메일이 계속 막힌다. 요청은 그보다 훨씬 먼저 끝나므로 정상 시도를 지울
+ * 일은 없다.
+ */
 public class RedisLoginAttemptLimiter implements LoginAttemptLimiter {
 
   private static final String STATE_PREFIX = "mairor:auth:login-attempt:state:";
@@ -37,14 +43,18 @@ public class RedisLoginAttemptLimiter implements LoginAttemptLimiter {
               + "if redis.call('ZCARD', KEYS[2]) >= maxEntries then "
               + "local all = redis.call('ZRANGE', KEYS[2], 0, -1) "
               + "local removed = false "
+              + "local earliestUnlock = nil "
               + "for _, oldMember in ipairs(all) do "
               + "local oldState = statePrefix .. oldMember "
               + "local oldFlight = tonumber(redis.call('HGET', oldState, 'inFlight') or '0') "
               + "local oldLock = tonumber(redis.call('HGET', oldState, 'lockedUntil') or '0') "
               + "if oldFlight == 0 and oldLock == 0 then "
-              + "redis.call('DEL', oldState) redis.call('ZREM', KEYS[2], oldMember) removed = true break end end "
+              + "redis.call('DEL', oldState) redis.call('ZREM', KEYS[2], oldMember) removed = true break end "
+              + "if oldLock > now and (earliestUnlock == nil or oldLock < earliestUnlock) then "
+              + "earliestUnlock = oldLock end end "
               + "if not removed then "
-              + "return {3, 1} end end "
+              + "if earliestUnlock == nil then return {3, 1} end "
+              + "return {3, math.max(1, math.ceil((earliestUnlock - now) / 1000))} end end "
               + "redis.call('HSET', state, 'epoch', candidateEpoch, 'failures', 0, 'inFlight', 0, 'lastAttempt', now, 'lockedUntil', 0) "
               + "redis.call('ZADD', KEYS[2], now + ttl, member) end "
               + "local failures = tonumber(redis.call('HGET', state, 'failures') or '0') "

@@ -1,5 +1,6 @@
 package com.mairor.backend.camera.repository;
 
+import com.mairor.backend.common.security.SessionLookup;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -8,7 +9,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.session.FindByIndexNameSessionRepository;
 import org.springframework.session.Session;
 import org.springframework.stereotype.Repository;
 
@@ -17,10 +17,9 @@ import org.springframework.stereotype.Repository;
 public class FaceRegistrationOrphanRepository {
 
   private final JdbcTemplate jdbc;
-  private final FindByIndexNameSessionRepository<? extends Session> sessions;
+  private final SessionLookup sessions;
 
-  public FaceRegistrationOrphanRepository(
-      JdbcTemplate jdbc, FindByIndexNameSessionRepository<? extends Session> sessions) {
+  public FaceRegistrationOrphanRepository(JdbcTemplate jdbc, SessionLookup sessions) {
     this.jdbc = jdbc;
     this.sessions = sessions;
   }
@@ -68,15 +67,15 @@ public class FaceRegistrationOrphanRepository {
   }
 
   public boolean sessionExists(String sessionId) {
-    Session session = sessions.findById(sessionId);
-    return session != null && !session.isExpired();
+    return sessions.isUsable(sessionId);
   }
 
   private Set<String> activeSessionIdsFor(UUID userId) {
     Set<String> ids = new HashSet<>();
-    for (Session session : sessions.findByPrincipalName(userId.toString()).values()) {
-      if (!session.isExpired()) {
-        ids.add(session.getId());
+    // 값을 읽을 수 없는 세션은 다시 쓸 수 없으므로 살아 있는 세션으로 치지 않는다
+    for (Map.Entry<String, Session> entry : sessions.byPrincipal(userId.toString()).entrySet()) {
+      if (entry.getValue() != null && !entry.getValue().isExpired()) {
+        ids.add(entry.getKey());
       }
     }
     return ids;
