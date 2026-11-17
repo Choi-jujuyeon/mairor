@@ -8,10 +8,9 @@ import { PillButton } from "@/components/ui/pill-button";
 import { fromSummary, pickedCount, REPORT_PAGE_SIZE, useReports } from "@/domain/report";
 import { useAuth, useSessionActions, useTour } from "@/domain/session";
 import { MyHeader } from "@/features/my";
-import { PhotoSlot, ReportCard } from "@/features/report";
+import { EXAMPLE_LOOKS, PhotoSlot, ReportCard } from "@/features/report";
 import { errorMessage } from "@/lib/api";
 import { useQuery } from "@/lib/hooks/use-query";
-import { EXAMPLE_LOOKS } from "@/mocks/mock-data";
 
 const ROT = [-1.6, 1.4, 1.2, -1.2];
 

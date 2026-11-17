@@ -2,18 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import type { ReportSummary } from "@/domain/session";
-import { ReportCard } from "@/features/report";
-
-/** 리포트가 없을 때 흐리게 보여 줄 예시 룩 */
-export type ExampleLook = {
-  id: string;
-  title: string;
-  date: string;
-  steps: number;
-  photoUrl: string;
-  /** 사진에서 보여 줄 부분(object-position 등) */
-  photoClass: string;
-};
+import { EXAMPLE_LOOKS, ReportCard } from "@/features/report";
 
 /* eslint-disable @next/next/no-img-element -- 정적 내보내기 */
 
@@ -21,14 +10,12 @@ export type ExampleLook = {
 export function RecentReports({
   reports,
   note,
-  examples,
 }: {
   reports: ReportSummary[];
   /** 받는 중이거나 받지 못했을 때 보여 줄 안내. 없으면 목록을 보여 준다 */
   note: ReactNode | null;
-  examples?: ExampleLook[];
 }) {
-  const shown = !note && reports.length === 0 && examples?.length ? examples : null;
+  const shown = !note && reports.length === 0 ? EXAMPLE_LOOKS : null;
   return (
     <div data-tour="home-reports" className="flex shrink-0 flex-col gap-3">
       <div className="flex items-baseline justify-between gap-2.5">

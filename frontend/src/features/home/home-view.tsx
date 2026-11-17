@@ -3,14 +3,13 @@
 import { useRouter } from "next/navigation";
 
 import { CoachTour, type TourStep } from "@/components/coach-tour";
-import type { PouchItem } from "@/domain/pouch";
 import { isGuideId, runHref, useRun, useTour } from "@/domain/session";
 
 import { HomeHeader } from "./home-header";
 import { HomePouch } from "./home-pouch";
 import { AgainCard, FirstLookCard, NewLookCard, NoteCard } from "./look-cards";
 import { PendingGuideCard } from "./pending-guide-card";
-import { RecentReports, type ExampleLook } from "./recent-reports";
+import { RecentReports } from "./recent-reports";
 import { useHomeData } from "./use-home-data";
 
 const DAYS = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
@@ -62,15 +61,8 @@ const TOUR: TourStep[] = [
   },
 ];
 
-/**
- * 02 홈. 최근 리포트·다시 하기·파우치·검수 카드(로그인하면 API-VIDEO-007)
- * examples: 파우치·리포트가 없을 때 흐리게 보여 줄 예시. 화면(app)이 넘긴다
- */
-export function HomeView({
-  examples,
-}: {
-  examples?: { pouch: PouchItem[]; looks: ExampleLook[] };
-}) {
+/** 02 홈. 최근 리포트·다시 하기·파우치·검수 카드(로그인하면 API-VIDEO-007) */
+export function HomeView() {
   const router = useRouter();
   const { startRun } = useRun();
   const data = useHomeData();
@@ -136,10 +128,9 @@ export function HomeView({
           waiting={data.pouchWaiting}
           hidden={data.pouchHidden}
           compact={Boolean(last)}
-          example={examples?.pouch}
         />
 
-        <RecentReports reports={reports} note={reportNote} examples={examples?.looks} />
+        <RecentReports reports={reports} note={reportNote} />
       </div>
       {tour.show && <CoachTour steps={TOUR} onDone={tour.done} />}
     </main>

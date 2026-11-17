@@ -10,6 +10,7 @@ import { Notice } from "@/components/ui/notice";
 import { runHref, useRun, useTour } from "@/domain/session";
 import { toVideoItem, videoThumb, type VideoItem } from "@/domain/video";
 import {
+  EXAMPLE_VIDEOS,
   KW_BG,
   PopularVideoCard,
   requestAnalysis,
@@ -22,7 +23,6 @@ import {
 } from "@/features/select";
 import { ApiError, errorMessage, type PopularVideoItem, type VideoSelection } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import { VIDEOS } from "@/mocks/mock-data";
 
 const KEYWORDS = ["데일리", "코랄 블러셔", "봄 웜톤", "10분 메이크업", "무쌍 섀도", "글로시 립"];
 
@@ -189,7 +189,7 @@ export default function SelectPage() {
                 className="grid grid-cols-2 gap-3.5 opacity-40 grayscale mirror:opacity-70"
                 inert
               >
-                {VIDEOS.slice(0, 4).map((v) => (
+                {EXAMPLE_VIDEOS.map((v) => (
                   <div key={v.id} className="flex flex-col gap-2.5 p-2">
                     <div
                       className="relative aspect-video overflow-hidden rounded-[14px] border border-line bg-cover bg-center"

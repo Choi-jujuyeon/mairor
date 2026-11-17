@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 
 import type { PouchItem } from "@/domain/pouch";
 import type { PouchSync } from "@/domain/session";
-import { PouchBoard } from "@/features/pouch";
+import { EXAMPLE_POUCH, PouchBoard } from "@/features/pouch";
 
 const MIN_POUCH_STICKER_HEIGHT = 260;
 
@@ -18,7 +18,6 @@ export function HomePouch({
   waiting,
   hidden,
   compact,
-  example,
 }: {
   pouch: PouchItem[];
   sync: { status: PouchSync; retry: () => void };
@@ -26,14 +25,14 @@ export function HomePouch({
   hidden: boolean;
   /** 위 카드가 길어 보드가 낮아졌을 때 스티커를 숨겨 겹치지 않게 한다 */
   compact: boolean;
-  /** 파우치가 비었을 때 흐리게 보여 줄 예시 스티커. 누르면 제품 등록으로 간다 (파우치에 넣지 않는다) */
-  example?: PouchItem[];
 }) {
   const router = useRouter();
   const boardRef = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState(0);
   const hideStickers = compact && height > 0 && height < MIN_POUCH_STICKER_HEIGHT;
-  const shown = pouch.length === 0 && !hidden && example ? example : null;
+  // 비었으면 예시 스티커를 흐리게 보여 준다(누르면 제품 등록, 파우치에 넣지 않는다).
+  // 보드가 낮아 스티커를 숨길 때는 예시도 못 보여 주므로 빈 상태 안내를 띄운다
+  const shown = pouch.length === 0 && !hidden && !hideStickers ? EXAMPLE_POUCH : null;
 
   useEffect(() => {
     const board = boardRef.current;

@@ -10,12 +10,11 @@ import { emptyDraft, fromApi, getPouchItem, POUCH_CATS, type ProductDraft } from
 import { usePouchSync } from "@/domain/session";
 import { useAuth, useMyPouch, useSessionActions, useTour } from "@/domain/session";
 import { MyHeader } from "@/features/my";
-import { PouchBoard, PouchOpenFx, ProductSheet } from "@/features/pouch";
+import { EXAMPLE_POUCH, PouchBoard, PouchOpenFx, ProductSheet } from "@/features/pouch";
 import { shouldPlayPouchOpenFx } from "@/features/pouch/pouch-open-policy";
 import { ApiError, errorMessage, isAbortError } from "@/lib/api";
 import { useQuery } from "@/lib/hooks/use-query";
 import { cn } from "@/lib/utils";
-import { DEFAULT_POUCH } from "@/mocks/mock-data";
 
 const TOUR: TourStep[] = [
   {
@@ -142,7 +141,7 @@ export default function MyPouchPage() {
             {/* 비어 있으면 같은 보드에 예시 스티커를 흐리게 보여 준다. 누르면 새 제품 등록 (파우치에 넣지 않는다) */}
             <div data-tour="pouch-board" className="shrink-0">
               <PouchBoard
-                items={empty ? DEFAULT_POUCH : pouchItems}
+                items={empty ? EXAMPLE_POUCH : pouchItems}
                 dim={empty}
                 scale={0.66}
                 className="h-[340px]"
