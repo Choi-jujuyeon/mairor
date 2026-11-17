@@ -19,7 +19,7 @@ import { authStore, EMPTY_AUTH, useAuth, type AuthState } from "./auth";
 import { deviceStore, useDevice } from "./device";
 import { pendingGuideStore, usePendingGuide, type PendingGuide } from "./pending-guide";
 import { pouchStore, useMyPouch } from "./pouch-store";
-import { reportStore, useReports } from "./report-store";
+import { reportStore, useStoredReports } from "./report-store";
 import { RunProvider, useRun } from "./run-store";
 import type { ReportSummary } from "./types";
 
@@ -115,12 +115,15 @@ function ActionsProvider({ children }: { children: ReactNode }) {
       const prev = current.current;
       const same = prev.loggedIn && prev.email === user.email;
       if (prev.email && prev.email !== user.email) clearRun();
-      setAuth({
+      const next = {
         loggedIn: true,
         email: user.email,
         nickname: user.nickname ?? "",
         sessionExpired: false,
-      });
+      };
+      // 다시 그리기 전에 들어오는 응답도 바뀐 로그인 상태로 판단하도록 바로 맞춘다
+      current.current = next;
+      setAuth(next);
       if (!same) {
         setPouch([]);
         setReports([]);
@@ -134,7 +137,9 @@ function ActionsProvider({ children }: { children: ReactNode }) {
     (sessionExpired: boolean) => {
       clearRun();
       setCsrfToken(null);
-      setAuth({ ...EMPTY_AUTH, sessionExpired });
+      const ended = { ...EMPTY_AUTH, sessionExpired };
+      current.current = ended;
+      setAuth(ended);
       setPouch([]);
       setReports([]);
     },
@@ -200,18 +205,18 @@ export function useSessionActions() {
 
 /**
  * 여러 상태를 한꺼번에 보는 모양. 테스트와 개발용 화면이 쓴다.
- * 제품 화면은 useAuth · useDevice · useMyPouch · useReports · usePendingGuide · useRun을 필요한 것만 쓴다
+ * 제품 화면은 useAuth · useDevice · useMyPouch · useStoredReports · usePendingGuide · useRun을 필요한 것만 쓴다
  */
 export function useSession() {
   const auth = useAuth();
   const device = useDevice();
   const { pouch, setPouch } = useMyPouch();
-  const { reports, setReports } = useReports();
+  const { reports, setReports } = useStoredReports();
   const { pendingGuide, setPendingGuide } = usePendingGuide();
   const { run, replaceRun, ...runActions } = useRun();
   const { set: setAuth } = authStore.useStore();
+  const { set: setDevice } = deviceStore.useStore();
   const actions = useSessionActions();
-  const { markOnboarded, markTutSeen } = device;
   const state: SessionState = {
     ...auth,
     onboarded: device.onboarded,
@@ -245,10 +250,13 @@ export function useSession() {
       if (next.pouch) setPouch(next.pouch);
       if (next.reports) setReports(next.reports);
       if ("pendingGuide" in next) setPendingGuide(next.pendingGuide ?? null);
-      if (next.onboarded) markOnboarded();
-      if (next.tutSeen) markTutSeen();
+      if (next.onboarded !== undefined || next.tutSeen !== undefined)
+        setDevice((prev) => ({
+          onboarded: next.onboarded ?? prev.onboarded,
+          tutSeen: next.tutSeen ?? prev.tutSeen,
+        }));
     },
-    [setAuth, replaceRun, setPouch, setReports, setPendingGuide, markOnboarded, markTutSeen],
+    [setAuth, setDevice, replaceRun, setPouch, setReports, setPendingGuide],
   );
   return { state, update, ...runActions, ...actions };
 }

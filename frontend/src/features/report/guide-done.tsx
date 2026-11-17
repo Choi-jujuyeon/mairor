@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { completeExecution, useGuide, useRunQuery } from "@/domain/guide-run";
 import { guideReportSummary } from "@/domain/report/guide-report";
-import { keepStepPhotos, stepPhoto, useMyPouch, useReports, useRun } from "@/domain/session";
+import { keepStepPhotos, stepPhoto, useMyPouch, useRun, useStoredReports } from "@/domain/session";
 
 import { DoneView, type Save } from "./done-view";
 import { StepPhotoImg } from "./step-photo-img";
@@ -17,7 +17,7 @@ export function GuideDone() {
   const { load } = useGuide();
   const { run } = useRun();
   const { pouch } = useMyPouch();
-  const { setReports } = useReports();
+  const { setReports } = useStoredReports();
   const guide = load.status === "ready" ? load.guide : null;
   const [save, setSave] = useState<Save>("saving");
   const [recordId, setRecordId] = useState<string | null>(null);

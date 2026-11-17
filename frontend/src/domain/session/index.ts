@@ -12,7 +12,7 @@ export { ExpiredSessionRedirect } from "./expired-session-redirect";
 export { displayName, useAuth, type AuthState } from "./auth";
 export { useDevice, type DeviceState } from "./device";
 export { useMyPouch } from "./pouch-store";
-export { useReports } from "./report-store";
+export { useStoredReports } from "./report-store";
 export { usePendingGuide } from "./pending-guide";
 export { useRun } from "./run-store";
 export { usePouchSync, type PouchSync } from "./pouch-sync";

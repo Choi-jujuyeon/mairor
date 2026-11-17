@@ -34,6 +34,10 @@ function write(key: string, value: unknown) {
 const isObject = (v: unknown): v is Record<string, unknown> =>
   !!v && typeof v === "object" && !Array.isArray(v);
 
+/** 예전 목업이 만든 파우치(p1…)·리포트(rp1~rp4) id. 저장된 목록에서는 버린다 */
+export const isMockPouchId = (id: unknown) => /^p\d+$/.test(String(id ?? ""));
+export const isMockReportId = (id: unknown) => /^rp[1-4]$/.test(String(id ?? ""));
+
 /**
  * 옛 저장값을 상태별 키로 나눈다. 새 키가 이미 있으면 덮어쓰지 않는다.
  * 예전 목업 파우치(p1…)·리포트(rp1~rp4)는 옮기지 않는다
@@ -59,14 +63,12 @@ export function migrateLegacySession() {
       if (Array.isArray(saved.pouch))
         put(
           STORAGE_KEYS.pouch,
-          saved.pouch.filter((item: { id?: unknown }) => !/^p\d+$/.test(String(item?.id ?? ""))),
+          saved.pouch.filter((item: { id?: unknown }) => !isMockPouchId(item?.id)),
         );
       if (Array.isArray(saved.reports))
         put(
           STORAGE_KEYS.reports,
-          saved.reports.filter(
-            (report: { id?: unknown }) => !/^rp[1-4]$/.test(String(report?.id ?? "")),
-          ),
+          saved.reports.filter((report: { id?: unknown }) => !isMockReportId(report?.id)),
         );
       if (saved.pendingGuide !== undefined) put(STORAGE_KEYS.pendingGuide, saved.pendingGuide);
     }

@@ -1,6 +1,6 @@
 import type { PouchItem } from "@/domain/pouch";
 
-import type { RunState } from "./session-provider";
+import type { RunState } from "./run-state";
 import type { RefProduct } from "./types";
 
 export type MatchKind = "same" | "sub" | "none";

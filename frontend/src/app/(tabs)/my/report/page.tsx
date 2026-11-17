@@ -15,7 +15,7 @@ import {
   useReport,
   type ReportRowPhoto,
 } from "@/domain/report";
-import { useAuth, useReports, useSessionActions } from "@/domain/session";
+import { useAuth, useSessionActions, useStoredReports } from "@/domain/session";
 import { PhotoSlot, StepPhotoImg } from "@/features/report";
 import { ApiError, errorMessage } from "@/lib/api";
 import { useQuery } from "@/lib/hooks/use-query";
@@ -57,7 +57,7 @@ export default function ReportPage() {
   const router = useRouter();
   const query = useQuery();
   const { loggedIn, email } = useAuth();
-  const { setReports } = useReports();
+  const { setReports } = useStoredReports();
   const { storageLoaded, sessionChecked } = useSessionActions();
   const [expanded, setExpanded] = useState(true);
   const [del, setDel] = useState<DelState>(null);
