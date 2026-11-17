@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.session.Session;
 import org.springframework.stereotype.Repository;
@@ -17,7 +18,14 @@ import org.springframework.stereotype.Repository;
 public class FaceRegistrationOrphanRepository {
 
   private final JdbcTemplate jdbc;
+
+  /** 한 번에 읽는 후보 페이지 수 상한. 세션이 살아 있는 후보가 대부분이어도 한 주기에 표 전체를 훑지 않는다. */
+  static final int MAX_PAGES_PER_SWEEP = 10;
+
   private final SessionLookup sessions;
+
+  /** 다음 주기가 이어서 읽을 위치. 끝까지 읽으면 처음으로 돌아가 모든 후보를 차례로 확인한다. */
+  private final AtomicInteger cursor = new AtomicInteger();
 
   public FaceRegistrationOrphanRepository(JdbcTemplate jdbc, SessionLookup sessions) {
     this.jdbc = jdbc;
@@ -29,7 +37,8 @@ public class FaceRegistrationOrphanRepository {
       return List.of();
     }
     int pageSize = Math.max(limit, 100);
-    int offset = 0;
+    int offset = cursor.get();
+    int pages = 0;
     List<Orphan> missing = new ArrayList<>();
     Map<UUID, Set<String>> activeSessionsByUser = new HashMap<>();
     while (missing.size() < limit) {
@@ -46,6 +55,7 @@ public class FaceRegistrationOrphanRepository {
               pageSize,
               offset);
       if (candidates.isEmpty()) {
+        offset = 0;
         break;
       }
       for (Candidate candidate : candidates) {
@@ -59,10 +69,16 @@ public class FaceRegistrationOrphanRepository {
         }
       }
       offset += candidates.size();
+      pages++;
       if (candidates.size() < pageSize) {
+        offset = 0;
+        break;
+      }
+      if (pages == MAX_PAGES_PER_SWEEP) {
         break;
       }
     }
+    cursor.set(offset);
     return missing;
   }
 
