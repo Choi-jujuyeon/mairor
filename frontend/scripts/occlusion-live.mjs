@@ -84,25 +84,25 @@ function summarize(phases, occlusion) {
   );
   const hand = by.hand;
   lines.push(
-    `손으로 가림: 가린 몫(가장 많이 가린 구역) 평균 ${hand?.maxZoneMean ?? "-"} · 최대 ${hand?.maxZoneMax ?? "-"}, 문턱 0.2 넘은 비율 ${overRatio(hand) ?? "-"}%, 처음 잡히기까지 ${hand?.firstOverMs ?? "-"}ms (얼굴 보인 결과 ${hand?.faceFrames ?? 0}/${hand?.frames ?? 0})`,
+    `손으로 가림: 가린 몫(가장 많이 가린 구역) 평균 ${hand?.maxZoneMean ?? "-"} · 최대 ${hand?.maxZoneMax ?? "-"}, 문턱 0.2 넘은 비율 ${overRatio(hand) ?? "-"}%, 처음 넘은 시각 ${hand?.firstOverMs ?? "-"}ms(손 올리는 시간 포함, 참고) (얼굴 보인 결과 ${hand?.faceFrames ?? 0}/${hand?.frames ?? 0})`,
   );
   lines.push(
-    `손 없을 때 오탐: 얼굴만 ${overRatio(by.face) ?? "-"}% · 손 내린 뒤 ${overRatio(by.clear) ?? "-"}% (문턱 0.2 넘은 비율)`,
+    `손 없을 때 오탐: 얼굴만 ${overRatio(by.face) ?? "-"}% · 손 내린 뒤 ${overRatio(by.clear) ?? "-"}% (문턱 0.2 넘은 비율, 단계가 바뀐 뒤 4초는 뺌)`,
   );
   lines.push(
     `손을 움직일 때: 문턱 넘은 비율 ${overRatio(by.move) ?? "-"}%, 가린 몫 최대 ${by.move?.maxZoneMax ?? "-"}`,
   );
   const mouth = by.mouth;
   lines.push(
-    `입 가림: 가린 몫 평균 ${mouth?.maxZoneMean ?? "-"} · 최대 ${mouth?.maxZoneMax ?? "-"}, 문턱 넘은 비율 ${overRatio(mouth) ?? "-"}%, 처음 잡히기까지 ${mouth?.firstOverMs ?? "-"}ms (얼굴 보인 결과 ${mouth?.faceFrames ?? 0}/${mouth?.frames ?? 0})`,
+    `입 가림: 가린 몫 평균 ${mouth?.maxZoneMean ?? "-"} · 최대 ${mouth?.maxZoneMax ?? "-"}, 문턱 넘은 비율 ${overRatio(mouth) ?? "-"}%, 처음 넘은 시각 ${mouth?.firstOverMs ?? "-"}ms(손 올리는 시간 포함, 참고) (얼굴 보인 결과 ${mouth?.faceFrames ?? 0}/${mouth?.frames ?? 0})`,
   );
-  const handOk = (overRatio(hand) ?? 0) >= 50 && (hand?.firstOverMs ?? Infinity) <= 5000;
-  const mouthOk = (overRatio(mouth) ?? 0) >= 50 && (mouth?.firstOverMs ?? Infinity) <= 5000;
+  const handOk = (overRatio(hand) ?? 0) >= 50;
+  const mouthOk = (overRatio(mouth) ?? 0) >= 50;
   const noFalse = by.face?.zoneSamples || by.clear?.zoneSamples;
   const falseOk = (overRatio(by.face) ?? 0) <= 10 && (overRatio(by.clear) ?? 0) <= 10;
   const fpsOk = fpsOn && fpsOff ? (fpsOff - fpsOn) / fpsOff <= 0.2 : null;
   lines.push(
-    `판정(참고): 볼 가림 ${hand?.zoneSamples ? (handOk ? "잡힘" : "못 잡거나 늦음") : "표본 없음(가림 때 얼굴이 안 잡혔을 수 있음)"} / 입 가림 ${mouth?.zoneSamples ? (mouthOk ? "잡힘" : "못 잡거나 늦음") : "표본 없음(가림 때 얼굴이 안 잡혔을 수 있음)"} / 오탐 ${noFalse ? (falseOk ? "적음" : "많음") : "표본 없음"} / FPS 영향 ${fpsOk === null ? "알 수 없음" : fpsOk ? "20% 이내" : "20% 넘게 떨어짐"}`,
+    `판정(참고): 볼 가림 ${hand?.zoneSamples ? (handOk ? "잡힘" : "못 잡음") : "표본 없음(가림 때 얼굴이 안 잡혔을 수 있음)"} / 입 가림 ${mouth?.zoneSamples ? (mouthOk ? "잡힘" : "못 잡음") : "표본 없음(가림 때 얼굴이 안 잡혔을 수 있음)"} / 오탐 ${noFalse ? (falseOk ? "적음" : "많음") : "표본 없음"} / FPS 영향 ${fpsOk === null ? "알 수 없음" : fpsOk ? "20% 이내" : "20% 넘게 떨어짐"}`,
   );
   return lines;
 }
@@ -159,7 +159,7 @@ if (session) {
       writeFileSync(OUT, JSON.stringify(result, null, 2));
       say(`결과 파일: ${OUT}`);
 
-      console.log("\n단계   켬  결과수 얼굴 FPS   가린몫평균 최대  넘은비율  처음잡힘ms");
+      console.log("\n단계   켬  결과수 얼굴 FPS   가린몫평균 최대  넘은비율  처음넘음ms");
       for (const p of phases) {
         const cell = (v, w) => String(v ?? "-").padStart(w);
         console.log(

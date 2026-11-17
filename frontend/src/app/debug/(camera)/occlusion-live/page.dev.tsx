@@ -24,12 +24,12 @@ interface PhaseStats {
   faceFrames: number;
   /** 얼굴 추적 결과가 1초에 몇 번 왔는지 */
   fps: number | null;
-  /** 가림 표로 가린 몫을 낸 결과 수 */
+  /** 단계가 바뀐 뒤 SETTLE_MS가 지난 결과 가운데 가림 표로 가린 몫을 낸 수 */
   zoneSamples: number;
   /** 가장 많이 가린 구역의 몫: 평균과 최대 */
   maxZoneMean: number | null;
   maxZoneMax: number | null;
-  /** 그 몫이 문턱(frame.areaCoverMax)을 넘은 결과 수와, 단계가 시작된 뒤 처음 넘기까지(ms) */
+  /** 그 몫이 문턱(frame.areaCoverMax)을 넘은 결과 수(안정 구간)와, 단계가 시작된 뒤 처음 넘기까지(ms, 사람이 손을 옮기는 시간 포함) */
   overFrames: number;
   firstOverMs: number | null;
   /** 단계가 끝날 때(지금) 가림 찾기 상태 */
@@ -79,6 +79,12 @@ const emptyStats = (command: LiveCommand): PhaseStats => ({
   firstOverMs: null,
   status: null,
 });
+
+/**
+ * 단계가 바뀐 직후에는 사람이 손을 옮기는 중이고, 직전 단계 가림 결과가 최대 몇 초 더 남는다.
+ * 그동안은 가린 몫 · 오탐 집계에서 뺀다(FPS와 처음 넘은 시각은 처음부터 센다)
+ */
+const SETTLE_MS = 4000;
 
 const round = (value: number, digits = 3) => {
   const m = 10 ** digits;
@@ -186,13 +192,13 @@ export default function OcclusionLivePage() {
     );
     const worst = maxZone(zoneCovers(cover));
     const s = live.stats;
+    const elapsed = now - live.startedAt;
+    if (worst > FRAME.areaCoverMax) s.firstOverMs ??= Math.round(elapsed);
+    if (elapsed < SETTLE_MS) return;
     s.zoneSamples++;
     live.sumMaxZone += worst;
     s.maxZoneMax = round(Math.max(s.maxZoneMax ?? 0, worst));
-    if (worst > FRAME.areaCoverMax) {
-      s.overFrames++;
-      s.firstOverMs ??= Math.round(now - live.startedAt);
-    }
+    if (worst > FRAME.areaCoverMax) s.overFrames++;
   });
 
   return (
