@@ -101,7 +101,6 @@ services:
     <<: *backend
     deploy: *api-limits
     environment:
-      SESSION_SWEEP_ENABLED: "false"
     networks:
       slot-a:
         aliases: [api]
@@ -120,7 +119,6 @@ services:
     deploy: *api-limits
     environment:
       # 만료 세션 정리는 슬롯 a 만 한다. 두 api 가 함께 돌면 같은 세션의 종료 훅이 두 번 불릴 수 있다
-      SESSION_SWEEP_ENABLED: "false"
     networks:
       slot-b:
         aliases: [api]
@@ -133,7 +131,6 @@ services:
     profiles: [worker]
     environment:
       SPRING_PROFILES_ACTIVE: prod,worker
-      SESSION_SWEEP_ENABLED: "false"
     deploy:
       resources:
         limits:

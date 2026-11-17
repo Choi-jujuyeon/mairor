@@ -162,13 +162,10 @@ app:
     # 절대 만료. 로그인 성공 시점부터 이 시간이 지나면 활동 중이어도 다시 로그인해야 한다. 일반 요청으로 연장하지 않는다.
     # 쿠키 최대 수명 <= 서버 유휴 만료 <= 절대 만료 여야 하며 어긋나면 앱이 기동하지 않는다
     absolute-timeout: ${SESSION_ABSOLUTE_TIMEOUT:30d}
-    # 만료된 세션을 지우는 정리 작업. 지우기 전에 종료 훅을 호출한다. enabled=false 면 만료된 행을 아무도 지우지 않는다(테스트·점검용)
+    # 세션이 사라진 가이드 실행을 찾아 정리하는 작업의 실행 간격과 한 번에 보는 수
     sweep:
-      enabled: ${SESSION_SWEEP_ENABLED:true}
       interval: ${SESSION_SWEEP_INTERVAL:1m}
       batch-size: ${SESSION_SWEEP_BATCH_SIZE:100}
-      # 정리에 실패한(훅 또는 삭제 실패) 세션을 다시 시도하기까지 기다리는 시간
-      retry-delay: ${SESSION_SWEEP_RETRY_DELAY:5m}
   login:
     attempt-store: ${LOGIN_ATTEMPT_STORE:memory}
     # 이메일 하나에서 확정 실패가 이 횟수에 닿으면 lock-duration 동안 잠근다. 진행 중인 시도도 이 수에 포함된다 (5회로 올릴 예정)

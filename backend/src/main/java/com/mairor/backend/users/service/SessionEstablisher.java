@@ -8,15 +8,12 @@ import com.mairor.backend.common.security.SessionEndReason;
 import com.mairor.backend.users.entity.User;
 import com.mairor.backend.users.support.AuthenticatedUser;
 import com.mairor.backend.users.support.CurrentSessionEnder;
-import com.mairor.backend.users.support.DeviceSummary;
 import com.mairor.backend.users.support.RedisAccountSessionLock;
-import com.mairor.backend.users.support.UserSessionAttributes;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.time.Clock;
 import java.util.List;
-import java.util.UUID;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -72,7 +69,7 @@ public class SessionEstablisher {
    *   <li>이미 인증된 세션이면 폐기하고 새 세션을 만든다(다른 계정으로 전환할 때 이전 계정의 속성이 넘어오지 않게). 익명 세션이면 세션 ID 만 바꾼다(세션 고정
    *       방지).
    *   <li>새 {@code SecurityContext} 를 만들어 저장한다. 기존 컨텍스트를 고쳐 쓰지 않는다.
-   *   <li>로그인 시각·기기 식별자·기기 요약을 세션에 기록한다.
+   *   <li>로그인 시각을 세션에 기록한다.
    *   <li>CSRF 토큰을 교체하고, 교체된 요청 속성의 토큰을 돌려준다.
    *   <li>이 응답에서는 쿠키 갱신 필터가 쓰지 않도록 표시한다. 쿠키 발급은 Spring Session 이 한다.
    * </ol>
@@ -112,9 +109,6 @@ public class SessionEstablisher {
 
     HttpSession session = request.getSession();
     session.setAttribute(SessionAttributes.AUTHENTICATED_AT, clock.instant());
-    session.setAttribute(UserSessionAttributes.SESSION_REF, UUID.randomUUID());
-    session.setAttribute(
-        UserSessionAttributes.DEVICE, DeviceSummary.of(request.getHeader("User-Agent")));
 
     String csrfToken = issueCsrfToken(request, response);
 

@@ -33,7 +33,6 @@ import com.mairor.backend.users.support.LoginHashGate;
 import com.mairor.backend.users.support.LoginMetrics;
 import com.mairor.backend.users.support.PasswordNormalizer;
 import com.mairor.backend.users.support.RedisAccountSessionLock;
-import com.mairor.backend.users.support.UserSessionAttributes;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import jakarta.servlet.http.HttpSession;
 import java.text.Normalizer;
@@ -190,13 +189,11 @@ class UserLoginServiceTest {
   }
 
   @Test
-  void successRecordsTheLoginTimeTheDeviceAndAPublicSessionReference() {
+  void successRecordsTheLoginTime() {
     login("member@example.com", PASSWORD);
 
     var session = request.getSession();
     assertThat(session.getAttribute(SessionAttributes.AUTHENTICATED_AT)).isEqualTo(NOW);
-    assertThat(session.getAttribute(UserSessionAttributes.DEVICE)).isEqualTo("Chrome · Windows");
-    assertThat(session.getAttribute(UserSessionAttributes.SESSION_REF)).isInstanceOf(UUID.class);
   }
 
   @Test
@@ -253,7 +250,6 @@ class UserLoginServiceTest {
     when(userRepository.findByEmail("other@example.com")).thenReturn(Optional.of(other));
     login("member@example.com", PASSWORD);
     MockHttpSession first = (MockHttpSession) request.getSession();
-    Object firstRef = first.getAttribute(UserSessionAttributes.SESSION_REF);
 
     // 같은 브라우저가 다른 계정으로 로그인한다 (서비스가 SecurityContextHolder 에서 기존 인증을 본다)
     login("other@example.com", "Another1!");
@@ -261,9 +257,6 @@ class UserLoginServiceTest {
     MockHttpSession second = (MockHttpSession) request.getSession();
     assertThat(first.isInvalid()).isTrue();
     assertThat(second.getId()).isNotEqualTo(first.getId());
-    assertThat(second.getAttribute(UserSessionAttributes.SESSION_REF))
-        .isNotNull()
-        .isNotEqualTo(firstRef);
     SecurityContext stored =
         (SecurityContext)
             second.getAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY);
