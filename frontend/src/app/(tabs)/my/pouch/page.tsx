@@ -2,7 +2,7 @@
 
 import { ChevronRight, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { Notice } from "@/components/ui/notice";
 import { PillButton } from "@/components/ui/pill-button";
@@ -29,9 +29,11 @@ export default function MyPouchPage() {
   const [notice, setNotice] = useState<string | null>(null);
   // 진입 연출 2.2초. 같은 탭에서 최근에 봤다면 목록을 바로 보여 준다.
   const [fx, setFx] = useState(true);
+  // 효과가 두 번 실행돼도(StrictMode) 재생 여부는 처음 한 번만 정한다
+  const playFx = useRef<boolean | null>(null);
   useLayoutEffect(() => {
-    if (!shouldPlayPouchOpenFx(sessionStorage)) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- 첫 화면을 그리기 전에 최근 재생 여부를 반영한다
+    playFx.current ??= shouldPlayPouchOpenFx(sessionStorage);
+    if (!playFx.current) {
       setFx(false);
       return;
     }
