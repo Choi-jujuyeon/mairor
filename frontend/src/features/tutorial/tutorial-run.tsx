@@ -135,6 +135,7 @@ export function TutorialRun({ steps, area }: { steps: TutorialStep[]; area: Guid
     info,
     area,
     executionId: run.executionId,
+    pick,
     choice: run.choice,
     pouch,
     groupLast,
@@ -229,7 +230,7 @@ export function TutorialRun({ steps, area }: { steps: TutorialStep[]; area: Guid
   const { cancel: cancelShot } = shot;
   const finalCountdown = useFinalCountdown({
     onFire: () => shot.start(),
-    interrupt: blocked || paused || exitAsk,
+    interrupt: [blocked, paused, exitAsk],
   });
   const { countdown } = finalCountdown;
   const selfie = mirror && last && (posing || countdown !== null || shot.shooting || shot.saving);

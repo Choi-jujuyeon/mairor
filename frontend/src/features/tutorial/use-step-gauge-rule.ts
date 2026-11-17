@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-import { pickOf } from "@/domain/check";
+import { pickOf, type StepPick } from "@/domain/check";
 import {
   productRule,
   substituteReference,
@@ -82,6 +82,7 @@ export function useStepGaugeRule({
   info,
   area,
   executionId,
+  pick,
   choice,
   pouch,
   groupLast,
@@ -91,6 +92,9 @@ export function useStepGaugeRule({
   info: TutorialStep;
   area: GuideArea | null;
   executionId: string | null;
+  /** 지금 단계의 제품 선택. 실제 가이드면 null */
+  pick: StepPick | null;
+  /** 다음 단계의 선택을 보려고 받는다 */
   choice: Record<string, Choice>;
   pouch: PouchItem[];
   /** 지금 단계가 묶음의 마지막이다 */
@@ -101,7 +105,6 @@ export function useStepGaugeRule({
   const reference = useMemo(() => stepGauge(subs), [subs]);
   const products = useExecutionProducts(executionId);
   // 실제 가이드의 선택은 표시만 하고 촬영·게이지 판단에는 쓰지 않는다
-  const pick = info.ref ? null : pickOf(info.stepId, choice, pouch);
   const skipped = pick?.kind === "skipped";
   const product = useMemo(
     () => selectedProduct(products, info.stepId, skipped),

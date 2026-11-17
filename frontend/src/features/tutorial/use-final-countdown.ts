@@ -6,14 +6,15 @@ const SECONDS = 3;
 
 /**
  * 마지막 사진 전 3초 카운트다운. 끝나면 onFire로 촬영을 시작한다.
- * interrupt가 true가 되면(카메라 문제·나가기 창 등) 카운트다운을 접는다
+ * interrupt 중 하나라도 true이면(카메라 문제·나가기 창 등) 카운트다운을 접는다.
+ * 값이 하나 바뀔 때마다 다시 확인해, 이미 true인 상태에서 다른 값이 바뀌어도 놓치지 않는다
  */
 export function useFinalCountdown({
   onFire,
   interrupt,
 }: {
   onFire: () => void;
-  interrupt: boolean;
+  interrupt: readonly boolean[];
 }) {
   const [countdown, setCountdown] = useState<number | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -59,13 +60,15 @@ export function useFinalCountdown({
     tick(SECONDS);
   };
 
+  const interrupted = interrupt.some(Boolean);
+  const flags = interrupt.map(Number).join("");
   useEffect(() => {
-    if (!interrupt) return;
+    if (!interrupted) return;
     active.current = false;
     clearTimer();
     const resetTimer = setTimeout(() => setCountdown(null), 0);
     return () => clearTimeout(resetTimer);
-  }, [interrupt]);
+  }, [interrupted, flags]);
 
   useEffect(
     () => () => {
