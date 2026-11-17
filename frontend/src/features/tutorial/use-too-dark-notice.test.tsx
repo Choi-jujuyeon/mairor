@@ -101,6 +101,38 @@ describe("너무 진해요 알림", () => {
     expect(isOpen()).toBe(true);
   });
 
+  it("열려 있다가 막대가 충분히 내려오면 저절로 닫힌다", async () => {
+    await render(<Probe display={shown(80)} />);
+    await wait(TOO_DARK_HOLD_MS);
+    expect(isOpen()).toBe(true);
+
+    // 아직 내려오는 중(60 이상)에는 열린 채로 둔다
+    await render(<Probe display={shown(65)} />);
+    expect(isOpen()).toBe(true);
+
+    await render(<Probe display={shown(55)} />);
+    expect(isOpen()).toBe(false);
+
+    // 닫힌 뒤 중간 값으로 올라와도 다시 열리지 않는다
+    await render(<Probe display={shown(65)} />);
+    await wait(TOO_DARK_HOLD_MS * 2);
+    expect(isOpen()).toBe(false);
+
+    // 다시 진해지면 다시 알린다
+    await render(<Probe display={shown(80)} />);
+    await wait(TOO_DARK_HOLD_MS);
+    expect(isOpen()).toBe(true);
+  });
+
+  it("측정이 멈춘 동안에는 내려갔다고 보지 않아 열린 채로 둔다", async () => {
+    await render(<Probe display={shown(80)} />);
+    await wait(TOO_DARK_HOLD_MS);
+    expect(isOpen()).toBe(true);
+
+    await render(<Probe display={{ ...shown(30), stale: true }} />);
+    expect(isOpen()).toBe(true);
+  });
+
   it("단계가 바뀌면 닫히고 새 단계에서 다시 알린다", async () => {
     await render(<Probe display={shown(80)} />);
     await wait(TOO_DARK_HOLD_MS);

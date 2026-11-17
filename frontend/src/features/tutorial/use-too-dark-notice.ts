@@ -6,7 +6,8 @@ import { isTooDark, isTooDarkReleased, TOO_DARK_HOLD_MS, type GaugeDisplay } fro
 
 /**
  * 너무 진하게 발라 멈추고 확인할 때를 알린다. 진한 상태가 잠시 이어져야 열고,
- * 한 번 확인한 뒤에는 막대가 내려왔다가 다시 넘을 때만 다시 연다. 단계마다 새로 시작한다
+ * 막대가 충분히 내려오면 저절로 닫힌다(「확인했어요」로도 닫을 수 있다).
+ * 한 번 알린 뒤에는 막대가 내려왔다가 다시 넘을 때만 다시 연다. 단계마다 새로 시작한다
  */
 export function useTooDarkNotice({
   display,
@@ -24,7 +25,10 @@ export function useTooDarkNotice({
   const released = isTooDarkReleased(display);
 
   useEffect(() => {
-    if (released && notified.current === stepKey) notified.current = null;
+    if (!released) return;
+    if (notified.current === stepKey) notified.current = null;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 막대가 충분히 내려오면 열려 있던 창을 닫는다
+    setOpenKey((key) => (key === stepKey ? null : key));
   }, [released, stepKey]);
 
   useEffect(() => {
