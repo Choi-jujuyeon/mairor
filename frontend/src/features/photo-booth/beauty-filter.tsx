@@ -27,7 +27,24 @@ export function PhotoBeautyFilterDefs() {
             <feFuncB type="gamma" amplitude="1.08" exponent="0.82" offset="0.02" />
           </feComponentTransfer>
           <feGaussianBlur in="tone" stdDeviation="3" result="soft" />
-          <feComposite in="soft" in2="tone" operator="arithmetic" k1="0" k2="0.4" k3="0.6" k4="0" />
+          <feComposite
+            in="soft"
+            in2="tone"
+            operator="arithmetic"
+            k1="0"
+            k2="0.4"
+            k3="0.6"
+            k4="0"
+            result="blend"
+          />
+          {/* 블러가 가장자리에 투명을 섞어 JPEG에서 어두운 띠가 생기지 않도록 알파를 1로 두고 원본 영역으로 자른다 */}
+          <feColorMatrix
+            in="blend"
+            type="matrix"
+            values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0 1"
+            result="opaque"
+          />
+          <feComposite in="opaque" in2="tone" operator="in" />
         </filter>
       </defs>
     </svg>

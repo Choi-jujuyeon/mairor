@@ -44,7 +44,7 @@ export async function loadStampFonts(): Promise<StampFonts> {
   return { serif, sans };
 }
 
-/** 가장 오른쪽 칸의 오른쪽 끝에 맞춰 날짜를, 그 오른쪽에 mairor 글씨를 한 줄로 그린다. */
+/** 가장 오른쪽 칸의 오른쪽 끝에 mairor 글씨를, 그 왼쪽에 날짜를 같은 밑선에 그린다. */
 export function drawPhotoStamp(
   canvas: HTMLCanvasElement,
   frame: PhotoFrameTemplate,
