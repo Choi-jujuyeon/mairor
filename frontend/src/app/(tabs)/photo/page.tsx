@@ -37,13 +37,13 @@ export default function PhotoBoothPage() {
         <div className="w-[380px] rotate-2 rounded-sm shadow-float">
           {/* eslint-disable-next-line @next/next/no-img-element -- 정적 예시 이미지, 최적화 불필요 */}
           <img
-            src="/images/photo/frame-sample.png"
+            src="/images/photo/ssafy-final-frame.png"
             alt="SSAFY 15기 기념 네컷 프레임"
             className="block h-auto w-full mirror:hidden"
           />
           {/* eslint-disable-next-line @next/next/no-img-element -- 정적 예시 이미지, 최적화 불필요 */}
           <img
-            src="/images/photo/frame-sample-mirror.png"
+            src="/images/photo/ssafy-final-frame-mirror.png"
             alt="SSAFY 15기 기념 네컷 프레임"
             className="hidden h-auto w-full mirror:block"
           />

@@ -8,14 +8,14 @@ function FramePreview({ frame }: { frame: PhotoFrameOption }) {
   const { output, slots, id } = frame.template;
   const name = `${frame.name} 프레임`;
 
-  if (frame.sampleSrc) {
+  if (frame.previewSrc) {
     return (
       <>
         {/* eslint-disable-next-line @next/next/no-img-element -- 정적 예시 이미지, 최적화 불필요 */}
-        <img src={frame.sampleSrc} alt={name} className="block h-auto w-full mirror:hidden" />
+        <img src={frame.previewSrc} alt={name} className="block h-auto w-full mirror:hidden" />
         {/* eslint-disable-next-line @next/next/no-img-element -- 정적 예시 이미지, 최적화 불필요 */}
         <img
-          src={frame.sampleMirrorSrc ?? frame.sampleSrc}
+          src={frame.previewMirrorSrc ?? frame.previewSrc}
           alt={name}
           className="hidden h-auto w-full mirror:block"
         />
@@ -41,7 +41,7 @@ function FramePreview({ frame }: { frame: PhotoFrameOption }) {
             top: `${(slot.y / output.height) * 100}%`,
             width: `${(slot.width / output.width) * 100}%`,
             height: `${(slot.height / output.height) * 100}%`,
-            background: frame.sampleSlotColor,
+            background: frame.previewSlotColor,
           }}
         />
       ))}

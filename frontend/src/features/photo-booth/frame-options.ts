@@ -18,10 +18,10 @@ export interface PhotoFrameOption {
   /** 미러필름 모드(<html class="mirror">)에서 합성에 쓰는 밝은 프레임 이미지 */
   readonly mirrorOverlaySrc?: string;
   /** 선택 화면 예시 이미지. 없으면 칸 배치를 그려 보여 준다 */
-  readonly sampleSrc?: string;
-  readonly sampleMirrorSrc?: string;
+  readonly previewSrc?: string;
+  readonly previewMirrorSrc?: string;
   /** 예시에 그리는 칸 색 */
-  readonly sampleSlotColor?: string;
+  readonly previewSlotColor?: string;
   /** 컷 순서대로의 안내 이미지. 없으면 촬영 화면에 겹치지 않는다 */
   readonly guests?: readonly CaptureGuest[];
   /** guests 너비 계산의 기준이 되는 칸(프레임 구멍) 너비 */
@@ -52,29 +52,29 @@ export const PHOTO_FRAME_OPTIONS: readonly PhotoFrameOption[] = [
     name: "SSAFY 15기",
     template: BASIC_PHOTO_FRAME,
     mirrorOverlaySrc: MIRROR_FRAME_OVERLAY_SRC,
-    sampleSrc: "/images/photo/frame-sample.png",
-    sampleMirrorSrc: "/images/photo/frame-sample-mirror.png",
+    previewSrc: "/images/photo/ssafy-final-frame.png",
+    previewMirrorSrc: "/images/photo/ssafy-final-frame-mirror.png",
     guestHoleWidth: 822,
     stamp: { color: "#ffffff", mirrorColor: "#1b2d63", mairor: true },
     guests: [
-      { src: "/images/photo/guest-1.png", side: "left", width: 454, height: 1097 },
-      { src: "/images/photo/guest-2.png", side: "left", width: 489, height: 1012 },
-      { src: "/images/photo/guest-3.png", side: "right", width: 478, height: 970 },
-      { src: "/images/photo/guest-4.png", side: "right", width: 639, height: 988 },
+      { src: "/images/photo/ssafy-final-guest-1.png", side: "left", width: 454, height: 1097 },
+      { src: "/images/photo/ssafy-final-guest-2.png", side: "left", width: 489, height: 1012 },
+      { src: "/images/photo/ssafy-final-guest-3.png", side: "right", width: 478, height: 970 },
+      { src: "/images/photo/ssafy-final-guest-4.png", side: "right", width: 639, height: 988 },
     ],
   },
   {
     id: "white",
     name: "화이트",
     template: plainFrame("plain-white", "#ffffff"),
-    sampleSlotColor: "#dfe4ee",
+    previewSlotColor: "#dfe4ee",
     stamp: { color: "#0b1430", mairor: true },
   },
   {
     id: "black",
     name: "블랙",
     template: plainFrame("plain-black", "#111111"),
-    sampleSlotColor: "#3b4152",
+    previewSlotColor: "#3b4152",
     stamp: { color: "#ffffff", mairor: true },
   },
 ];
