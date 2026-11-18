@@ -9,7 +9,8 @@ import { PillButton } from "@/components/ui/pill-button";
 import { errorMessage } from "@/lib/api";
 
 import { createPhotoJpegBlob, PhotoJpegError } from "./export-jpeg";
-import { BASIC_PHOTO_FRAME, MIRROR_FRAME_OVERLAY_SRC, type PhotoSlotId } from "./frame";
+import { BASIC_PHOTO_FRAME, type PhotoSlotId } from "./frame";
+import type { PhotoFrameOption } from "./frame-options";
 import { renderPhotoFrame, type FramePhotos } from "./render";
 import { createPhotoShare } from "./share-api";
 
@@ -21,11 +22,14 @@ const MIRRORED = { mirrored: true } as const;
 
 /** 네 장을 프레임에 합성해 보여 주고, 마음에 안 드는 컷을 골라 다시 찍거나 QR 공유로 저장한다. 위치·확대 조정 없이 촬영 그대로 쓴다. */
 export function PhotoPreview({
+  frame,
   photos,
   onRetake,
   onRestart,
   onShared,
 }: {
+  /** 선택한 프레임 */
+  frame: PhotoFrameOption;
   photos: CapturedPhotos;
   /** 고른 컷만 다시 찍으러 갈 때 */
   onRetake: (slot: PhotoSlotId) => void;
@@ -60,23 +64,24 @@ export function PhotoPreview({
 
     const decodePhotos = async () => {
       try {
+        // 이미지가 있는 프레임은 일반 모드에서 검은 프레임, 미러필름 모드에서 밝은(#f4f9ff) 프레임을 쓴다. 칸 좌표는 같다
+        const overlaySrc = document.documentElement.classList.contains("mirror")
+          ? (frame.mirrorOverlaySrc ?? frame.template.overlaySrc)
+          : frame.template.overlaySrc;
         const [frameImage, decoded] = await Promise.all([
-          // 일반 모드는 검은 프레임, 미러필름 모드는 밝은(#f4f9ff) 프레임을 쓴다. 칸 좌표는 같다
-          fetch(
-            document.documentElement.classList.contains("mirror")
-              ? MIRROR_FRAME_OVERLAY_SRC
-              : BASIC_PHOTO_FRAME.overlaySrc,
-          )
-            .then((response) => {
-              if (!response.ok) throw new Error("프레임 이미지를 불러오지 못했어요.");
-              return response.blob();
-            })
-            .then((blob) => createImageBitmap(blob)),
+          overlaySrc
+            ? fetch(overlaySrc)
+                .then((response) => {
+                  if (!response.ok) throw new Error("프레임 이미지를 불러오지 못했어요.");
+                  return response.blob();
+                })
+                .then((blob) => createImageBitmap(blob))
+            : Promise.resolve(null),
           Promise.all(
             SLOT_IDS.map(async (id) => [id, await createImageBitmap(photos[id])] as const),
           ),
         ]);
-        bitmaps = [frameImage, ...decoded.map(([, bitmap]) => bitmap)];
+        bitmaps = [...(frameImage ? [frameImage] : []), ...decoded.map(([, bitmap]) => bitmap)];
         if (cancelled) {
           bitmaps.forEach((bitmap) => bitmap.close());
           return;
@@ -107,21 +112,21 @@ export function PhotoPreview({
       bitmaps.forEach((bitmap) => bitmap.close());
       thumbs.forEach((url) => URL.revokeObjectURL(url));
     };
-  }, [photos]);
+  }, [photos, frame]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || !images || !overlay) return;
-    const frame = window.requestAnimationFrame(() => {
+    if (!canvas || !images) return;
+    const raf = window.requestAnimationFrame(() => {
       try {
-        renderPhotoFrame(canvas, BASIC_PHOTO_FRAME, images, overlay);
+        renderPhotoFrame(canvas, frame.template, images, overlay ?? undefined);
         setRendered(true);
       } catch {
         setRenderError(true);
       }
     });
-    return () => window.cancelAnimationFrame(frame);
-  }, [images, overlay]);
+    return () => window.cancelAnimationFrame(raf);
+  }, [images, overlay, frame]);
 
   /** 합성한 JPEG를 올려 만료되는 공유 주소를 받고, 휴대폰으로 찍을 QR을 띄운다. */
   const createShare = async () => {

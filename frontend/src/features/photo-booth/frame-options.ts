@@ -1,0 +1,73 @@
+import { BASIC_PHOTO_FRAME, MIRROR_FRAME_OVERLAY_SRC, type PhotoFrameTemplate } from "./frame";
+
+export type PhotoFrameId = "ssafy15" | "white" | "black";
+
+/** 촬영 화면에 겹쳐 보이는 함께 찍는 사람. 칸 아래쪽에 붙고, 크기는 원본 픽셀 값이다. */
+export interface CaptureGuest {
+  readonly src: string;
+  readonly side: "left" | "right";
+  readonly width: number;
+  readonly height: number;
+}
+
+/** 프레임 선택 화면에 나오는 프레임 한 종류. 칸 배치와 사진 규격은 template이 정한다. */
+export interface PhotoFrameOption {
+  readonly id: PhotoFrameId;
+  readonly name: string;
+  readonly template: PhotoFrameTemplate;
+  /** 미러필름 모드(<html class="mirror">)에서 합성에 쓰는 밝은 프레임 이미지 */
+  readonly mirrorOverlaySrc?: string;
+  /** 선택 화면 예시 이미지. 없으면 칸 배치를 그려 보여 준다 */
+  readonly sampleSrc?: string;
+  readonly sampleMirrorSrc?: string;
+  /** 예시에 그리는 칸 색 */
+  readonly sampleSlotColor?: string;
+  /** 컷 순서대로의 안내 이미지. 없으면 촬영 화면에 겹치지 않는다 */
+  readonly guests?: readonly CaptureGuest[];
+  /** guests 너비 계산의 기준이 되는 칸(프레임 구멍) 너비 */
+  readonly guestHoleWidth?: number;
+}
+
+/** 사진 없는 기본 프레임. 칸 배치는 SSAFY 15기 프레임과 같다. */
+function plainFrame(id: string, background: string): PhotoFrameTemplate {
+  return {
+    id,
+    version: 1,
+    output: { ...BASIC_PHOTO_FRAME.output, background },
+    slots: BASIC_PHOTO_FRAME.slots,
+  };
+}
+
+export const PHOTO_FRAME_OPTIONS: readonly PhotoFrameOption[] = [
+  {
+    id: "ssafy15",
+    name: "SSAFY 15기",
+    template: BASIC_PHOTO_FRAME,
+    mirrorOverlaySrc: MIRROR_FRAME_OVERLAY_SRC,
+    sampleSrc: "/images/photo/frame-sample.png",
+    sampleMirrorSrc: "/images/photo/frame-sample-mirror.png",
+    guestHoleWidth: 822,
+    guests: [
+      { src: "/images/photo/guest-1.png", side: "left", width: 454, height: 1097 },
+      { src: "/images/photo/guest-2.png", side: "left", width: 489, height: 1012 },
+      { src: "/images/photo/guest-3.png", side: "right", width: 478, height: 970 },
+      { src: "/images/photo/guest-4.png", side: "right", width: 639, height: 988 },
+    ],
+  },
+  {
+    id: "white",
+    name: "화이트",
+    template: plainFrame("plain-white", "#ffffff"),
+    sampleSlotColor: "#dfe4ee",
+  },
+  {
+    id: "black",
+    name: "블랙",
+    template: plainFrame("plain-black", "#111111"),
+    sampleSlotColor: "#3b4152",
+  },
+];
+
+export function findPhotoFrameOption(id: string | null): PhotoFrameOption | undefined {
+  return PHOTO_FRAME_OPTIONS.find((option) => option.id === id);
+}

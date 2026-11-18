@@ -2,8 +2,8 @@
 
 import { Camera, CameraOff, ChevronLeft, RotateCcw } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 
 import { PillButton } from "@/components/ui/pill-button";
 import {
@@ -11,8 +11,11 @@ import {
   BEAUTY_CAPTURE_FILTER,
   BEAUTY_PREVIEW_FILTER,
   calculatePhotoCaptureCrop,
+  findPhotoFrameOption,
   PhotoBeautyFilterDefs,
   PhotoPreview,
+  type PhotoFrameOption,
+  type PhotoSlot,
   type PhotoSlotId,
 } from "@/features/photo-booth";
 import { cn } from "@/lib/utils";
@@ -21,21 +24,10 @@ import { CameraError, openCamera } from "@/vision/face";
 type CameraStatus = "starting" | "ready" | "error";
 type CapturedPhotos = Partial<Record<PhotoSlotId, Blob>>;
 
+/** 슬롯 ID는 모든 프레임이 같다 */
 const SLOT_IDS = BASIC_PHOTO_FRAME.slots.map((slot) => slot.id);
-const PHOTO_SLOT = BASIC_PHOTO_FRAME.slots[0];
 /** 컷마다 이 시간이 지나면 자동으로 찍는다. 그 전에 셔터를 누르면 바로 찍는다 */
 const AUTO_SHOT_SECONDS = 10;
-/**
- * 촬영 화면에 겹쳐 보이는 함께 찍는 사람. 합성 프레임과 같은 이미지·위치라 찍을 때 본 그대로 결과에 들어간다.
- * width는 칸 너비(구멍 822px) 대비 %, 모두 칸 아래쪽에 붙는다.
- */
-const CAPTURE_GUESTS = [
-  { side: "left", px: [454, 1097] },
-  { side: "left", px: [489, 1012] },
-  { side: "right", px: [478, 970] },
-  { side: "right", px: [639, 988] },
-] as const;
-const GUEST_BASE_WIDTH = 822;
 
 function cameraErrorText(error: CameraError) {
   switch (error.kind) {
@@ -58,14 +50,14 @@ function cameraErrorText(error: CameraError) {
   }
 }
 
-function captureJpeg(video: HTMLVideoElement): Promise<Blob> {
+function captureJpeg(video: HTMLVideoElement, slot: PhotoSlot): Promise<Blob> {
   if (!video.videoWidth || !video.videoHeight) {
     return Promise.reject(new Error("카메라 영상이 아직 준비되지 않았어요."));
   }
 
   const crop = calculatePhotoCaptureCrop(
     { width: video.videoWidth, height: video.videoHeight },
-    PHOTO_SLOT,
+    slot,
   );
   const canvas = document.createElement("canvas");
   canvas.width = crop.width;
@@ -95,8 +87,9 @@ function captureJpeg(video: HTMLVideoElement): Promise<Blob> {
   });
 }
 
-/** 얼굴 인식 없이 네 장을 차례로 연속 촬영하고, 샘플 화면에서 고른 컷만 다시 촬영한다. */
-export default function PhotoCapturePage() {
+/** 선택한 프레임으로 얼굴 인식 없이 네 장을 차례로 연속 촬영하고, 샘플 화면에서 고른 컷만 다시 촬영한다. */
+function PhotoCapture({ frame }: { frame: PhotoFrameOption }) {
+  const photoSlot = frame.template.slots[0];
   const router = useRouter();
   const videoRef = useRef<HTMLVideoElement>(null);
   const restoringHistoryRef = useRef(false);
@@ -165,7 +158,7 @@ export default function PhotoCapturePage() {
     setCapturing(true);
     setCaptureError(null);
     try {
-      const photo = await captureJpeg(video);
+      const photo = await captureJpeg(video, photoSlot);
       const next = { ...photos, [targetSlot]: photo };
       setPhotos(next);
       setShared(false);
@@ -177,7 +170,7 @@ export default function PhotoCapturePage() {
     } finally {
       setCapturing(false);
     }
-  }, [cameraStatus, capturing, photos, targetSlot]);
+  }, [cameraStatus, capturing, photos, photoSlot, targetSlot]);
 
   const capturedCount = SLOT_IDS.filter((id) => photos[id]).length;
   // 네 장을 다 찍은 뒤 촬영 화면에 있다면 샘플에서 고른 컷을 다시 찍는 중이다
@@ -277,6 +270,7 @@ export default function PhotoCapturePage() {
   if (mode === "preview" && capturedCount === SLOT_IDS.length) {
     return (
       <PhotoPreview
+        frame={frame}
         photos={photos as Record<PhotoSlotId, Blob>}
         onRetake={openCapture}
         onRestart={() => {
@@ -289,7 +283,7 @@ export default function PhotoCapturePage() {
   }
 
   const targetIndex = SLOT_IDS.indexOf(targetSlot);
-  const guest = CAPTURE_GUESTS[targetIndex];
+  const guest = frame.guests?.[targetIndex];
 
   return (
     <main data-photo-booth className="flex min-h-full flex-1 flex-col text-ink">
@@ -306,8 +300,8 @@ export default function PhotoCapturePage() {
           </button>
         ) : (
           <Link
-            href="/photo"
-            aria-label="뒤로"
+            href="/photo/frame"
+            aria-label="프레임 다시 고르기"
             className="flex size-[60px] items-center justify-center rounded-full border border-ink text-ink hover:bg-cream-2"
           >
             <ChevronLeft className="size-[22px]" strokeWidth={1.9} aria-hidden />
@@ -320,7 +314,7 @@ export default function PhotoCapturePage() {
           <div
             data-dark
             className="relative max-h-full w-full overflow-hidden rounded-3xl bg-black text-white"
-            style={{ aspectRatio: `${PHOTO_SLOT.width}/${PHOTO_SLOT.height}` }}
+            style={{ aspectRatio: `${photoSlot.width}/${photoSlot.height}` }}
           >
             <video
               ref={videoRef}
@@ -348,16 +342,22 @@ export default function PhotoCapturePage() {
                 style={{ top: `${(line * 100) / 3}%` }}
               />
             ))}
-            {/* eslint-disable-next-line @next/next/no-img-element -- 정적 오버레이 이미지 */}
-            <img
-              key={targetIndex}
-              src={`/images/photo/guest-${targetIndex + 1}.png`}
-              alt={`${targetIndex + 1}번 컷 함께 찍는 사람`}
-              width={guest.px[0]}
-              height={guest.px[1]}
-              className="absolute bottom-0 block h-auto"
-              style={{ [guest.side]: 0, width: `${(guest.px[0] / GUEST_BASE_WIDTH) * 100}%` }}
-            />
+            {guest && frame.guestHoleWidth && (
+              // 합성 프레임과 같은 이미지·위치라 찍을 때 본 그대로 결과에 들어간다. 너비는 칸 너비 대비 %
+              // eslint-disable-next-line @next/next/no-img-element -- 정적 오버레이 이미지
+              <img
+                key={targetIndex}
+                src={guest.src}
+                alt={`${targetIndex + 1}번 컷 함께 찍는 사람`}
+                width={guest.width}
+                height={guest.height}
+                className="absolute bottom-0 block h-auto"
+                style={{
+                  [guest.side]: 0,
+                  width: `${(guest.width / frame.guestHoleWidth) * 100}%`,
+                }}
+              />
+            )}
             <span className="absolute top-7 left-7 rounded-full bg-night/55 px-5 py-2.5 font-label text-[18px] font-semibold tracking-[.16em] text-white backdrop-blur-sm mirror:text-[24px]">
               CUT 0{targetIndex + 1}
             </span>
@@ -456,5 +456,25 @@ export default function PhotoCapturePage() {
         </div>
       </section>
     </main>
+  );
+}
+
+function PhotoCaptureGate() {
+  const router = useRouter();
+  const frame = findPhotoFrameOption(useSearchParams().get("frame"));
+
+  // 프레임을 고르지 않고 들어오면 선택 화면으로 보낸다
+  useEffect(() => {
+    if (!frame) router.replace("/photo/frame");
+  }, [frame, router]);
+
+  return frame ? <PhotoCapture key={frame.id} frame={frame} /> : null;
+}
+
+export default function PhotoCapturePage() {
+  return (
+    <Suspense>
+      <PhotoCaptureGate />
+    </Suspense>
   );
 }
