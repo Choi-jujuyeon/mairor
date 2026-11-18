@@ -55,8 +55,7 @@ export const PHOTO_FRAME_OPTIONS: readonly PhotoFrameOption[] = [
     sampleSrc: "/images/photo/frame-sample.png",
     sampleMirrorSrc: "/images/photo/frame-sample-mirror.png",
     guestHoleWidth: 822,
-    // 프레임 이미지에 mairor 글씨가 들어 있다. 이미지에서 빼면 mairor를 true로 바꾼다
-    stamp: { color: "#ffffff", mirrorColor: "#1b2d63", mairor: false },
+    stamp: { color: "#ffffff", mirrorColor: "#1b2d63", mairor: true },
     guests: [
       { src: "/images/photo/guest-1.png", side: "left", width: 454, height: 1097 },
       { src: "/images/photo/guest-2.png", side: "left", width: 489, height: 1012 },
