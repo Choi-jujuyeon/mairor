@@ -79,7 +79,7 @@ export default function PhotoFramePage() {
                 aria-label={`${frame.name} 프레임으로 촬영 시작`}
                 className="group flex flex-col gap-4 text-center"
               >
-                <span className="block overflow-hidden rounded-sm shadow-float ring-1 ring-line-3 transition-transform group-active:scale-[.98]">
+                <span className="block overflow-hidden rounded-sm shadow-frame transition-transform group-active:scale-[.98]">
                   <FramePreview frame={frame} />
                 </span>
                 <span className="font-display text-[26px] text-ink">{frame.name}</span>

@@ -26,6 +26,14 @@ export interface PhotoFrameOption {
   readonly guests?: readonly CaptureGuest[];
   /** guests 너비 계산의 기준이 되는 칸(프레임 구멍) 너비 */
   readonly guestHoleWidth?: number;
+  /** 우측 하단 촬영 날짜·mairor 글씨 */
+  readonly stamp: {
+    readonly color: string;
+    /** 미러필름 모드에서 쓰는 밝은 프레임 이미지 위의 글씨 색 */
+    readonly mirrorColor?: string;
+    /** false면 프레임 이미지에 mairor 글씨가 이미 있어 날짜만 그린다 */
+    readonly mairor: boolean;
+  };
 }
 
 /** 사진 없는 기본 프레임. 칸 배치는 SSAFY 15기 프레임과 같다. */
@@ -47,6 +55,8 @@ export const PHOTO_FRAME_OPTIONS: readonly PhotoFrameOption[] = [
     sampleSrc: "/images/photo/frame-sample.png",
     sampleMirrorSrc: "/images/photo/frame-sample-mirror.png",
     guestHoleWidth: 822,
+    // 프레임 이미지에 mairor 글씨가 들어 있다. 이미지에서 빼면 mairor를 true로 바꾼다
+    stamp: { color: "#ffffff", mirrorColor: "#1b2d63", mairor: false },
     guests: [
       { src: "/images/photo/guest-1.png", side: "left", width: 454, height: 1097 },
       { src: "/images/photo/guest-2.png", side: "left", width: 489, height: 1012 },
@@ -59,12 +69,14 @@ export const PHOTO_FRAME_OPTIONS: readonly PhotoFrameOption[] = [
     name: "화이트",
     template: plainFrame("plain-white", "#ffffff"),
     sampleSlotColor: "#dfe4ee",
+    stamp: { color: "#0b1430", mairor: true },
   },
   {
     id: "black",
     name: "블랙",
     template: plainFrame("plain-black", "#111111"),
     sampleSlotColor: "#3b4152",
+    stamp: { color: "#ffffff", mairor: true },
   },
 ];
 

@@ -1,6 +1,7 @@
 "use client";
 
-import { ChevronLeft, Clock, QrCode, RotateCw } from "lucide-react";
+import { Camera, ChevronLeft, Clock, QrCode, RotateCw } from "lucide-react";
+import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useRef, useState } from "react";
 
@@ -13,6 +14,7 @@ import { BASIC_PHOTO_FRAME, type PhotoSlotId } from "./frame";
 import type { PhotoFrameOption } from "./frame-options";
 import { renderPhotoFrame, type FramePhotos } from "./render";
 import { createPhotoShare } from "./share-api";
+import { drawPhotoStamp, formatStampDate, loadStampFonts } from "./stamp";
 
 type CapturedPhotos = Record<PhotoSlotId, Blob>;
 
@@ -48,6 +50,7 @@ export function PhotoPreview({
   const [shareError, setShareError] = useState<string | null>(null);
   const [share, setShare] = useState<{ url: string; expiresAt: string } | null>(null);
   const [thumbUrls, setThumbUrls] = useState<Record<PhotoSlotId, string> | null>(null);
+  const [shotDate] = useState(() => formatStampDate(new Date()));
   const mountedRef = useRef(true);
 
   useEffect(() => {
@@ -117,16 +120,36 @@ export function PhotoPreview({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !images) return;
+    let cancelled = false;
     const raf = window.requestAnimationFrame(() => {
       try {
         renderPhotoFrame(canvas, frame.template, images, overlay ?? undefined);
-        setRendered(true);
       } catch {
         setRenderError(true);
+        return;
       }
+      // 서체를 불러온 뒤 우측 하단에 촬영 날짜와 mairor 글씨를 덧그린다
+      void loadStampFonts().then((fonts) => {
+        if (cancelled) return;
+        const mirrored = document.documentElement.classList.contains("mirror");
+        try {
+          drawPhotoStamp(canvas, frame.template, {
+            date: shotDate,
+            color: (mirrored && frame.stamp.mirrorColor) || frame.stamp.color,
+            mairor: frame.stamp.mairor,
+            fonts,
+          });
+          setRendered(true);
+        } catch {
+          setRenderError(true);
+        }
+      });
     });
-    return () => window.cancelAnimationFrame(raf);
-  }, [images, overlay, frame]);
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(raf);
+    };
+  }, [images, overlay, frame, shotDate]);
 
   /** 합성한 JPEG를 올려 만료되는 공유 주소를 받고, 휴대폰으로 찍을 QR을 띄운다. */
   const createShare = async () => {
@@ -197,7 +220,7 @@ export function PhotoPreview({
                 <canvas
                   ref={canvasRef}
                   aria-label="네 장의 사진이 들어간 합성 미리보기"
-                  className="block h-auto w-full"
+                  className="block h-auto w-full shadow-frame"
                   style={{ aspectRatio: `${outW}/${outH}` }}
                 />
                 {!rendered && !renderError && (
@@ -245,15 +268,25 @@ export function PhotoPreview({
                 ))}
               </div>
             </div>
-            <PillButton
-              size="cta"
-              disabled={!rendered}
-              busy={sharePending}
-              onClick={() => void createShare()}
-            >
-              {!sharePending && <QrCode className="size-6" strokeWidth={2.2} aria-hidden />}
-              {sharePending ? "QR 만드는 중" : "QR로 저장하기"}
-            </PillButton>
+            <div className="flex gap-4">
+              {/* 저장하지 않은 사진이 있으면 촬영 화면이 나가기 전에 한 번 물어본다 */}
+              <PillButton asChild variant="line" size="cta" className="px-6">
+                <Link href="/photo/frame">
+                  <Camera className="size-6" strokeWidth={2.2} aria-hidden />
+                  새로 찍기
+                </Link>
+              </PillButton>
+              <PillButton
+                size="cta"
+                className="flex-1"
+                disabled={!rendered}
+                busy={sharePending}
+                onClick={() => void createShare()}
+              >
+                {!sharePending && <QrCode className="size-6" strokeWidth={2.2} aria-hidden />}
+                {sharePending ? "QR 만드는 중" : "QR로 저장하기"}
+              </PillButton>
+            </div>
           </section>
 
           {share && (
