@@ -19,14 +19,18 @@ const SLOT_IDS = BASIC_PHOTO_FRAME.slots.map((slot) => slot.id);
 /** 촬영 화면은 거울처럼 좌우 반전해 보여 주므로, 결과도 본 모습 그대로 좌우 반전해 합성한다. */
 const MIRRORED = { mirrored: true } as const;
 
-/** 네 장을 프레임에 합성해 보여 주고 QR 공유로 저장한다. 위치·확대 조정 없이 촬영 그대로 쓴다. */
+/** 네 장을 프레임에 합성해 보여 주고, 마음에 안 드는 컷을 골라 다시 찍거나 QR 공유로 저장한다. 위치·확대 조정 없이 촬영 그대로 쓴다. */
 export function PhotoPreview({
   photos,
-  onBack,
+  onRetake,
+  onRestart,
   onShared,
 }: {
   photos: CapturedPhotos;
-  onBack: () => void;
+  /** 고른 컷만 다시 찍으러 갈 때 */
+  onRetake: (slot: PhotoSlotId) => void;
+  /** 사진을 읽지 못했을 때 처음부터 다시 찍는다 */
+  onRestart: () => void;
   /** QR 공유가 만들어졌을 때. 사진이 공유됐으므로 촬영 화면의 나가기 경고를 끈다. */
   onShared?: () => void;
 }) {
@@ -39,6 +43,7 @@ export function PhotoPreview({
   const [sharePending, setSharePending] = useState(false);
   const [shareError, setShareError] = useState<string | null>(null);
   const [share, setShare] = useState<{ url: string; expiresAt: string } | null>(null);
+  const [thumbUrls, setThumbUrls] = useState<Record<PhotoSlotId, string> | null>(null);
   const mountedRef = useRef(true);
 
   useEffect(() => {
@@ -51,6 +56,7 @@ export function PhotoPreview({
   useEffect(() => {
     let cancelled = false;
     let bitmaps: ImageBitmap[] = [];
+    let thumbs: string[] = [];
 
     const decodePhotos = async () => {
       try {
@@ -76,6 +82,13 @@ export function PhotoPreview({
           return;
         }
         const bitmapBySlot = new Map(decoded);
+        thumbs = SLOT_IDS.map((id) => URL.createObjectURL(photos[id]));
+        setThumbUrls(
+          Object.fromEntries(SLOT_IDS.map((id, i) => [id, thumbs[i]])) as Record<
+            PhotoSlotId,
+            string
+          >,
+        );
         setOverlay(frameImage);
         setImages({
           "slot-1": { image: bitmapBySlot.get("slot-1")!, placement: MIRRORED },
@@ -92,6 +105,7 @@ export function PhotoPreview({
     return () => {
       cancelled = true;
       bitmaps.forEach((bitmap) => bitmap.close());
+      thumbs.forEach((url) => URL.revokeObjectURL(url));
     };
   }, [photos]);
 
@@ -144,9 +158,9 @@ export function PhotoPreview({
           className="flex flex-1 flex-col items-center justify-center gap-4 text-center"
         >
           <h1 className="font-display text-[34px] text-ink">사진을 불러오지 못했어요</h1>
-          <p className="text-[24px] text-mute">촬영 화면으로 돌아가 다시 시도해 주세요.</p>
-          <PillButton size="cta" className="mt-2" onClick={onBack}>
-            촬영 화면으로 돌아가기
+          <p className="text-[24px] text-mute">처음부터 다시 찍어 주세요.</p>
+          <PillButton size="cta" className="mt-2" onClick={onRestart}>
+            처음부터 다시 찍기
           </PillButton>
         </section>
       ) : (
@@ -200,20 +214,41 @@ export function PhotoPreview({
               </p>
             )}
 
-            <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-4">
-              <PillButton variant="line" size="cta" onClick={onBack}>
-                다시 찍기
-              </PillButton>
-              <PillButton
-                size="cta"
-                disabled={!rendered}
-                busy={sharePending}
-                onClick={() => void createShare()}
-              >
-                {!sharePending && <QrCode className="size-6" strokeWidth={2.2} aria-hidden />}
-                {sharePending ? "QR 만드는 중" : "QR로 저장하기"}
-              </PillButton>
+            <div className="flex flex-col items-center gap-4">
+              <p className="text-[22px] font-semibold text-navy">다시 찍고 싶은 컷을 눌러 주세요</p>
+              <div className="flex gap-4">
+                {SLOT_IDS.map((id, index) => (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-label={`${index + 1}번 컷 다시 찍기`}
+                    onClick={() => onRetake(id)}
+                    className="relative h-[132px] w-[99px] overflow-hidden rounded-2xl border-2 border-navy bg-white"
+                  >
+                    {thumbUrls && (
+                      // eslint-disable-next-line @next/next/no-img-element -- 촬영한 사진의 임시 주소
+                      <img
+                        src={thumbUrls[id]}
+                        alt=""
+                        className="size-full -scale-x-100 object-cover"
+                      />
+                    )}
+                    <span className="absolute bottom-1.5 left-2 rounded-full bg-night/55 px-2 py-0.5 font-label text-[14px] font-semibold text-white backdrop-blur-sm">
+                      0{index + 1}
+                    </span>
+                  </button>
+                ))}
+              </div>
             </div>
+            <PillButton
+              size="cta"
+              disabled={!rendered}
+              busy={sharePending}
+              onClick={() => void createShare()}
+            >
+              {!sharePending && <QrCode className="size-6" strokeWidth={2.2} aria-hidden />}
+              {sharePending ? "QR 만드는 중" : "QR로 저장하기"}
+            </PillButton>
           </section>
 
           {share && (

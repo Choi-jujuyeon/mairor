@@ -15,3 +15,8 @@ export {
 } from "./export-jpeg";
 export type { PhotoJpegErrorKind } from "./export-jpeg";
 export { PhotoPreview } from "./photo-preview";
+export {
+  BEAUTY_CAPTURE_FILTER,
+  BEAUTY_PREVIEW_FILTER,
+  PhotoBeautyFilterDefs,
+} from "./beauty-filter";
