@@ -99,12 +99,23 @@ describe("튜토리얼 단계 끝 안내 문장", () => {
     expect(text()).toBe("");
   });
 
-  it("누르면 닫힌다", async () => {
+  it("닫기 버튼을 누르면 닫힌다", async () => {
     await render(<Probe />);
     act(() => api().record(0, thinLip("s0")));
     act(() => api().show(0, 1));
     await act(async () => element.querySelector("button")?.click());
     expect(text()).toBe("");
+  });
+
+  it("상자는 터치를 통과시키고 닫기 버튼만 눌린다", async () => {
+    await render(<Probe />);
+    act(() => api().record(0, thinLip("s0")));
+    act(() => api().show(0, 1));
+    const box = element.querySelector('[data-testid="step-feedback"]');
+    const buttons = element.querySelectorAll("button");
+    expect(box?.classList.contains("pointer-events-none")).toBe(true);
+    expect(buttons).toHaveLength(1);
+    expect(buttons[0].classList.contains("pointer-events-auto")).toBe(true);
   });
 
   it("다른 실행으로 바뀌면 남은 문장과 평가를 버린다", async () => {
