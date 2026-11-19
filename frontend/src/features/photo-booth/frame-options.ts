@@ -33,6 +33,8 @@ export interface PhotoFrameOption {
     readonly mirrorColor?: string;
     /** false면 프레임 이미지에 mairor 글씨가 이미 있어 날짜만 그린다 */
     readonly mairor: boolean;
+    /** 기본 출력 크기 대비 글씨·여백 배율 */
+    readonly scale?: number;
   };
 }
 
@@ -100,12 +102,14 @@ export const PHOTO_FRAME_OPTIONS: readonly PhotoFrameOption[] = [
     name: "SSAFY 기본",
     template: halfFrame("ssafy-basic-half", "/images/photo/ssafy-basic-half-overlay.png"),
     previewSrc: "/images/photo/ssafy-basic-half-preview.png",
+    stamp: { color: "#0b1430", mairor: true, scale: 0.5 },
   },
   {
     id: "minju-half",
     name: "민주네컷",
     template: halfFrame("minju-half", "/images/photo/minju-half-overlay.png"),
     previewSrc: "/images/photo/minju-half-preview.png",
+    stamp: { color: "#0b1430", mairor: true, scale: 0.5 },
     guestHoleWidth: 800,
     guests: [
       { src: "/images/photo/minju-half-guest-1.png", side: "left", width: 464, height: 476 },

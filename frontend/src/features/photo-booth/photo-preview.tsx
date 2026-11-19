@@ -142,6 +142,7 @@ export function PhotoPreview({
             date: shotDate,
             color: (mirrored && stamp.mirrorColor) || stamp.color,
             mairor: stamp.mairor,
+            scale: stamp.scale,
             fonts,
           });
           setRendered(true);
