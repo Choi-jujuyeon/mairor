@@ -548,7 +548,7 @@ GitLab 쪽 Jira 연동(설정 → 연동 → Jira issues)의 이슈 전환은 �
 | 김서연 | Backend |
 | 김정윤 | Backend · Infra |
 | 김현수 | AI |
-| 최주연 | PM · Frontend · Infra |
+| 최주연 | PM · UI/UX · Frontend · HW · 개발 환경 |
 | 한서윤 | Frontend |
 
 ---
